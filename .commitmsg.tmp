@@ -1,0 +1,3 @@
+Add sitemap, robots, security headers, logger and performance fixes (phase 5, part 1)
+
+Crawl controls, CSP and security headers, PII-redacting logger, lazy-loaded dialogs, zod jitless, cx class join. Lighthouse mobile 90+ perf, 100 a11y.

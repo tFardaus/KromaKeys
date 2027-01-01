@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/sonner";
 
 // Every Admin Panel page is kept out of search engines (Requirement 13.5).
 export const metadata: Metadata = {
@@ -12,5 +13,11 @@ export const metadata: Metadata = {
 };
 
 export default function AdminRootLayout({ children }: LayoutProps<"/admin">) {
-  return children;
+  // Toasts are only used by admin screens, so the storefront doesn't ship the library.
+  return (
+    <>
+      {children}
+      <Toaster position="bottom-right" />
+    </>
+  );
 }

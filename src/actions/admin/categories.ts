@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { storage } from "@/lib/storage";
 import { id as idSchema } from "@/schemas/common";
 import { categorySchema } from "@/schemas/category";
+import { logger } from "@/lib/logger";
 
 function expireCategoryTags(categoryId: string) {
   updateTag(tags.category(categoryId));
@@ -20,7 +21,7 @@ async function removeStoredFile(key: string | null | undefined) {
   if (!key) return;
   await storage()
     .delete(key)
-    .catch((e) => console.warn("storage delete failed", key, e instanceof Error ? e.message : e));
+    .catch((e) => logger.warn("storage delete failed", { key, error: e }));
 }
 
 /** Create (id = null) or update a Category (Requirement 14.1–14.2, 14.5). */

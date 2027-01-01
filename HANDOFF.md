@@ -1,6 +1,6 @@
 # KromaKeys: session handoff
 
-Last updated: 1 January 2027, end of session 2 (Phase 2 verified, design direction picked, Phase 3 storefront built).
+Last updated: 1 January 2027, end of session 2 (phases 1 to 4 done and pushed; Phase 5 partly done and **uncommitted**, see section 4 "Phase 5").
 Read this first, then the spec in `.kiro/specs/kromakeys-store/` (`requirements.md`, `design.md`, `tasks.md`). The spec is the source of truth. This file records state, decisions made in conversation, and traps already hit.
 
 ## 1. What the project is
@@ -100,17 +100,56 @@ Files written for Phase 2:
 - **UI:** `src/components/store/cart-drawer.tsx` (replaces cart-button), `src/stores/{cart,cart-drawer,cart-reconcile}.ts`, `src/components/store/checkout/*`, the pages `checkout/`, `order/[token]/` and `track-order/`, the admin pages `orders/`, `orders/[id]/` and `print/orders/[id]/`.
 - **Order numbers used so far:** the tests consumed KK-2027-0001 to 0008 and then deleted those orders, so the next order will be **KK-2027-0009** (each `checkout_phase4.py` run uses one more number, and each `order-concurrency.ts` run uses three). Resetting needs `DELETE FROM kromakeys."OrderCounter" WHERE year = 2027`. That is a data change, so ask the user first.
 
+### Phase 5: in progress (session 2 ended mid-phase)
+**Nothing from Phase 5 is committed yet.** `git status` shows about 30 changed or new files; the last pushed commit is `1c5271a` (Phase 4). Type-check and lint were clean after the last edit. The e2e suites were **not** re-run after these changes, so run all four before committing (see step 1 in section 5).
+
+Done and checked in the browser or with curl:
+- **Task 27, crawl controls:** `src/app/sitemap.ts` (`"use cache"`, `cacheLife("hours")`, tags `sitemap`/`products`/`categories`; 4 static pages without lastmod, 3 categories and 17 products with `lastModified` and primary image; 24 URLs total) and `src/app/robots.ts` (`Disallow: /` while indexing is off; otherwise it allows `/`, disallows `/admin`, `/api`, `/checkout` and `/order/`, and references the sitemap). Both verified on a build.
+- **Task 28, security headers:** in `next.config.ts`. The CSP has **no nonces**, a deliberate decision recorded in design.md "Security": nonces force per-request rendering and lose static prerendering. It allows `'unsafe-inline'` scripts (Next's inline RSC payload and the theme script) and locks everything else to self plus the Supabase image host. Other headers: HSTS (production only), nosniff, Referrer-Policy, `X-Frame-Options: DENY` and Permissions-Policy. `experimental.serverActions.allowedOrigins` is set to the `SITE_URL` host. `src/lib/logger.ts` is a JSON logger that redacts PII keys and masks phone numbers and emails; server-side `console.*` calls now use it (the client `error.tsx` still uses console, logging the digest only).
+- **Performance work from the audit (task 30):**
+  - Toaster moved from the root layout to `src/app/admin/layout.tsx`, and the unused TooltipProvider was removed.
+  - Cart drawer, mobile nav and gallery zoom now load Radix Dialog on first open with `next/dynamic` (`cart-sheet.tsx`, `mobile-nav-sheet.tsx`, `zoom-dialog.tsx`). The buttons stay light, and focus returns to them through `onCloseAutoFocus`. `CART_BUTTON_ID` is in `src/stores/cart-drawer.ts`.
+  - Spec labels moved to the zod-free `src/lib/spec-labels.ts` (`specs.ts` re-exports them), so zod no longer ships on catalog pages.
+  - `z.config({ jitless: true })` is set in `src/lib/specs.ts`, `src/schemas/common.ts` and `src/schemas/checkout.ts`. Zod's `Function("")` probe was a CSP violation ("best practices" issue).
+  - Storefront client components use `cx` (`src/lib/cx.ts`, a plain class join) instead of `cn`, which keeps `tailwind-merge` (11 KB) out of the store bundle.
+  - The product gallery fades images only after a thumbnail switch, so the first image isn't delayed for LCP.
+
+Lighthouse mobile results (`scripts/design/lighthouse.ps1`, lighthouse@12 with the installed Edge, simulated throttling, local `next start`, build with `INDEXING_ENABLED=true SITE_URL=http://localhost:3100`):
+
+| Page | Perf | A11y | Best practices | SEO | LCP simulated / observed | CLS | TBT | First-load JS |
+|---|---|---|---|---|---|---|---|---|
+| Home | 91 | 100 | 100 | 100 | 3.49 s / 0.24 s | 0 | 50 ms | 163 KB |
+| Category | 91 | 100 | 100 | 92 | 3.52 s / 0.56 s | 0 | 31 ms | 173 KB |
+| Product | 92 | 100 | 100 | 100 | 3.36 s / 0.18 s | 0 | 34 ms | 173 KB |
+| Shop | 90 | 100 | 100 | 92 | 3.65 s / 0.46 s | 0 | 30 ms | 173 KB |
+
+- Met: Performance ≥ 90, Accessibility ≥ 95, CLS ≤ 0.1, TBT ≤ 200 ms, JS ≤ 180 KB (it was 234 to 270 KB before the fixes).
+- **Not met: simulated LCP ≤ 2.5 s.** Observed LCP is 0.16 to 0.56 s; the simulation charges the roughly 110 KB React/Next baseline on slow 4G. A run with `--throttling-method=devtools` (real applied throttling) was started and **interrupted, result unknown**; run it next. Real confirmation needs a deployed build (CDN, brotli) or CrUX field data.
+- **SEO 92 on category and shop is a lab artifact, not a defect.** Those pages' `generateMetadata` reads `searchParams`, so Next streams the description and canonical into `<body>` for normal browsers and Googlebot (Next documents Googlebot as verified to read streamed metadata). For HTML-limited bots (Bingbot, Google-InspectionTool, Storebot-Google, facebookexternalhit, Chrome-Lighthouse UA strings and others), Next blocks and puts them in `<head>`, which curl checks with those UAs confirmed. Lighthouse 12's emulated UA doesn't match, so it flags a missing description. Don't set `htmlLimitedBots: /.*/`; it slows every catalog response. If the owner wants the canonical in `<head>` for plain Googlebot too, the only option is making catalog metadata independent of the query (for example noindex via an `X-Robots-Tag` header from the proxy), which loses the self-canonical on `?page=2`.
+
 ## 5. In progress / immediate next steps
 
-1. **Checkpoint 19, not done:** the Rich Results Test needs a public URL (a tunnel or preview deploy). Ask the user before deploying or exposing anything. Everything else in 19 is covered by `storefront_phase3.py`.
-2. **Phase 5** (section 6): sitemap and robots, security headers and CSP (allow the inline theme script), the SEO, performance and accessibility audits, the code review and the README.
-3. **Ask the owner to review the drafted copy:** the About page (`src/app/(store)/about/page.tsx`), the home and shop meta descriptions, and the 404 text. It only restates PRODUCT.md facts, but the owner hasn't approved it.
-4. Optional clean-up: `scripts/db/check-admin.ts` and `tests/e2e/probe_login.py` were diagnostics and can be deleted.
+1. **Re-verify, then commit Phase 5 so far.**
+   - Stop the audit server first: it runs in a background terminal built with `INDEXING_ENABLED=true SITE_URL=http://localhost:3100`.
+   - Rebuild normally with `cmd /c "npm run build 2>&1 && npm run start -- -p 3100"` as a background process.
+   - Run `admin_phase2.py`, `storefront_phase3.py`, `checkout_phase4.py` and `order-concurrency.ts`.
+   - The storefront test's drawer check expects the "Open cart, 1 item" button to be focused after Escape. That now relies on `onCloseAutoFocus`, so watch that check.
+   - Also check that `upgrade-insecure-requests` in the CSP doesn't break anything on plain-HTTP localhost.
+   - Write the commit message file **without a BOM**, with `[IO.File]::WriteAllText(..., (New-Object Text.UTF8Encoding($false)))`, not `Set-Content -Encoding utf8`.
+2. **Finish task 30:** the devtools-throttled Lighthouse run. Then the keyboard-only and screen-reader pass on the cart and checkout, and `impeccable audit` plus the `web-design-guidelines` review of storefront and admin. Measure `/checkout` and `/track-order` JS too: they still use `cn` and shadcn `Input`, which pull in tailwind-merge.
+3. **Task 29, SEO audit:** the `seo-*` skills' Python runtime isn't installed. `python .kiro/skills/seo/scripts/runtime.py setup` would install a large venv into `%LOCALAPPDATA%`, with weasyprint, matplotlib, Google Ads and Analytics clients, and Playwright. Session 2 chose not to install it; ask the user before running setup. Without it, do the checks with the project `.venv` (h1 counts, heading order, alt text, canonicals, JSON-LD shape, 404s; most are already in `storefront_phase3.py`) and validate JSON-LD by hand against schema.org.
+4. **Checkpoint 19, not done:** the Rich Results Test needs a public URL (a tunnel or preview deploy). Ask the user before deploying or exposing anything. Everything else in 19 is covered by `storefront_phase3.py`.
+5. **Task 31:** the `code-review` skill on the full diff, fix the findings, then write the README (setup, env vars, migration, seed, tests, deploy). Then tick tasks 27 to 31 in `tasks.md`. None of them are ticked yet.
+6. **Open questions for the owner (asked at the end of session 2, not answered yet):**
+   - Reset the order counter so real orders start at KK-2027-0001? The next number is 0009. Resetting is a data change.
+   - Rewrite the two pushed commits whose subject starts with a BOM (`2938e5d`, `1c5271a`)? That needs a force push. The default is to leave them.
+7. **Ask the owner to review the drafted copy:** the About page (`src/app/(store)/about/page.tsx`), the home and shop meta descriptions, and the 404 text. It only restates PRODUCT.md facts, but the owner hasn't approved it.
+8. Optional clean-up: `scripts/db/check-admin.ts` and `tests/e2e/probe_login.py` were diagnostics and can be deleted.
 
 ## 6. Remaining work (in tasks.md order)
 
 - **Phase 4:** done in session 2 (see section 4).
-- **Phase 5:** `sitemap.ts`, and `robots.ts` (respect `site.indexingEnabled`). Add security headers and CSP to `next.config.ts`. Then audit with the `seo-technical`, `seo-schema`, `seo-ecommerce`, `seo-sitemap` and `seo-unlighthouse` skills, check UI and accessibility with the `web-design-guidelines` skill and `impeccable audit`, run the final `code-review` skill, and write the README.
+- **Phase 5:** tasks 27 and 28 are done but uncommitted; task 30 is mostly done. What remains is the rest of 29 and 30 and then task 31, as listed in section 5.
 
 ## 7. Traps already hit (read before coding)
 
@@ -163,7 +202,7 @@ Files written for Phase 2:
 - **No delete for zones.** Delivery zones can't be deleted, only deactivated; zones omitted from a save are deactivated.
 - **Undocumented design.md deviations.** `src/lib/specs.ts` (instead of `src/server/catalog/specs.ts`) and `src/lib/site.ts` are documented in design.md's versions note. The admin dashboard was built in Phase 2 instead of task 25.
 - **Impeccable finish steps not done.** The skill's independent finish review (`impeccable-finish-reviewer` agent) wasn't available in this harness and wasn't run. `DESIGN.md` was written by hand, not by the documenter agent, and `.impeccable/design.json` doesn't exist. The detector (`impeccable detect`) returned no findings on the storefront files. Consider `impeccable critique` or `audit` in Phase 5.
-- **Theme script and CSP.** The no-flash theme script is an inline `<script>` in the root layout. When Phase 5 adds a CSP, allow it with a nonce or hash.
+- **Theme script and CSP.** The no-flash theme script is an inline `<script>`; the CSP allows it through `'unsafe-inline'` (see design.md "Security"). If third-party scripts are ever added, revisit nonces or hashes.
 - **Slug check cost.** The proxy slug check adds one in-memory lookup per product or category request and a database query once a minute (plus one per unknown slug). Unknown-slug floods each cost one indexed query; consider rate limiting in Phase 5.
 - **Teardown.** `scripts/db/teardown.sql` removes the whole KromaKeys schema and role. It is destructive, so only run it if the user asks.
 - **Scripts.** Provisioning scripts are `scripts/db/provision.{sql,ps1}` (one-time, already run), `rotate-secrets.ps1`, `create-bucket.ts` and `verify.ts`.

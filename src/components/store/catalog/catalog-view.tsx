@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { formatBDT } from "@/lib/money";
-import { KEYCAP_MATERIAL_LABEL, KEYCAP_PROFILE_LABEL, SWITCH_TYPE_LABEL } from "@/lib/specs";
+import { KEYCAP_MATERIAL_LABEL, KEYCAP_PROFILE_LABEL, SWITCH_TYPE_LABEL } from "@/lib/spec-labels";
 import {
   activeFilterCount,
   catalogHref,

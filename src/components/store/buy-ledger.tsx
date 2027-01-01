@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
 
 import { formatBDT } from "@/lib/money";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 import type { VariantData } from "@/server/catalog/queries";
 import { MAX_LINE_QUANTITY, useCart } from "@/stores/cart";
 import { openCartDrawer } from "@/stores/cart-drawer";
@@ -98,7 +98,7 @@ export function BuyLedger({
           )}
         </span>
         <span
-          className={cn(
+          className={cx(
             "text-right text-xs [grid-area:stock] sm:text-left sm:text-sm",
             stock.status === "in_stock" && "text-success",
             stock.status === "low_stock" && "text-warning",
@@ -109,7 +109,7 @@ export function BuyLedger({
         </span>
       </>
     );
-    const rowClass = cn(
+    const rowClass = cx(
       "grid items-baseline gap-x-4 gap-y-1 rounded-md border px-3 py-3 font-mono text-sm",
       "[grid-template-areas:'name_price'_'sku_stock'] grid-cols-[1fr_auto]",
       "sm:[grid-template-areas:'name_sku_price_stock'] sm:grid-cols-[1.4fr_1.2fr_1fr_1fr]",
@@ -124,7 +124,7 @@ export function BuyLedger({
     return (
       <label
         key={v.id}
-        className={cn(
+        className={cx(
           rowClass,
           "cursor-pointer transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet-text",
           !active && "hover:border-line",

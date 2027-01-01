@@ -1,11 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import { ZoomIn } from "lucide-react";
 import { useState } from "react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 import type { ImageData } from "@/server/catalog/queries";
+
+// Radix Dialog downloads on first zoom, not with the page.
+const ZoomDialog = dynamic(() => import("./zoom-dialog"), { ssr: false });
 
 /**
  * Main image with its origin ticket, thumbnail switcher and a zoom dialog reachable by
@@ -25,6 +28,9 @@ export function ProductGallery({
 }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
+  const [everZoomed, setEverZoomed] = useState(false);
+  // Crossfade only after the customer switches images: fading the first image in would delay LCP.
+  const [switched, setSwitched] = useState(false);
   const current = images[index];
 
   return (
@@ -33,7 +39,10 @@ export function ProductGallery({
         {current ? (
           <button
             type="button"
-            onClick={() => setZoom(true)}
+            onClick={() => {
+              setEverZoomed(true);
+              setZoom(true);
+            }}
             className="group absolute inset-0 cursor-zoom-in"
             aria-label={`Zoom image: ${current.alt}`}
           >
@@ -44,7 +53,7 @@ export function ProductGallery({
               fill
               sizes="(min-width:1024px) 40vw, 100vw"
               priority={priority && index === 0}
-              className="animate-in object-cover duration-300 fade-in-0"
+              className={cx("object-cover", switched && "animate-in duration-300 fade-in-0")}
             />
             <span className="absolute top-3 right-3 inline-flex size-9 items-center justify-center rounded-md border border-line bg-bg/90 text-slate opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
               <ZoomIn className="size-4" aria-hidden />
@@ -69,10 +78,13 @@ export function ProductGallery({
             <li key={img.url} className="shrink-0">
               <button
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => {
+                  setIndex(i);
+                  setSwitched(true);
+                }}
                 aria-current={i === index ? "true" : undefined}
                 aria-label={`Show image ${i + 1} of ${images.length}`}
-                className={cn(
+                className={cx(
                   "relative block size-16 overflow-hidden rounded-md border bg-surface sm:size-[4.5rem]",
                   i === index ? "border-violet" : "border-line hover:border-line-strong",
                 )}
@@ -84,22 +96,8 @@ export function ProductGallery({
         </ul>
       )}
 
-      {current && (
-        <Dialog open={zoom} onOpenChange={setZoom}>
-          <DialogContent className="max-w-[min(90vw,56rem)] bg-surface p-2 sm:max-w-[min(90vw,56rem)]">
-            <DialogTitle className="sr-only">{name}</DialogTitle>
-            <DialogDescription className="sr-only">{current.alt}</DialogDescription>
-            <div className="relative aspect-square w-full overflow-hidden rounded-md">
-              <Image
-                src={current.url}
-                alt={current.alt}
-                fill
-                sizes="90vw"
-                className="object-contain"
-              />
-            </div>
-          </DialogContent>
-        </Dialog>
+      {current && everZoomed && (
+        <ZoomDialog image={current} name={name} open={zoom} onOpenChange={setZoom} />
       )}
     </div>
   );

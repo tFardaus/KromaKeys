@@ -1,4 +1,6 @@
 import { z } from "zod";
+
+z.config({ jitless: true }); // see src/lib/specs.ts
 import { isValidSlug } from "@/lib/slug";
 
 /** Empty strings from forms become null. */

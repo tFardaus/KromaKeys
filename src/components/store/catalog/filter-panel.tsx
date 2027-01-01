@@ -3,8 +3,8 @@
 import { SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { formatBDT } from "@/lib/money";
-import { KEYCAP_MATERIAL_LABEL, KEYCAP_PROFILE_LABEL, SWITCH_TYPE_LABEL } from "@/lib/specs";
-import { cn } from "@/lib/utils";
+import { KEYCAP_MATERIAL_LABEL, KEYCAP_PROFILE_LABEL, SWITCH_TYPE_LABEL } from "@/lib/spec-labels";
+import { cx } from "@/lib/cx";
 import { toSearchParams, type CatalogQuery } from "@/server/catalog/params";
 import type { Facets, NavCategory } from "@/server/catalog/queries";
 import { FILTER_FORM_ID, useCatalog } from "./catalog-transition";
@@ -172,7 +172,7 @@ export function FilterPanel({
         role={open ? "dialog" : undefined}
         aria-modal={open ? true : undefined}
         aria-label={open ? "Filters" : undefined}
-        className={cn(
+        className={cx(
           "lg:block",
           open
             ? "fixed inset-y-0 left-0 z-50 w-[min(22rem,88vw)] animate-in overflow-y-auto border-r border-line bg-bg px-5 pb-6 duration-200 slide-in-from-left-10 lg:static lg:z-auto lg:w-auto lg:overflow-visible lg:border-0 lg:p-0"

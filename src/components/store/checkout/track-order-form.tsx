@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { formatDateTime } from "@/lib/dates";
 import { formatBDT } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 
 /** Lookup form and result panel. The result lives only in this page's state (Requirement 11.7). */
 export function TrackOrderForm() {
@@ -105,7 +105,7 @@ function TrackingResult({ order }: { order: Extract<TrackState, { status: "found
         <h2 id="track-result" className="font-mono text-xl">
           {order.orderNumber}
         </h2>
-        <p className={cn("text-sm font-medium", cancelled ? "text-danger" : "text-violet-text")}>
+        <p className={cx("text-sm font-medium", cancelled ? "text-danger" : "text-violet-text")}>
           {ORDER_STATUS_LABEL[order.status]}
         </p>
       </div>
@@ -132,7 +132,7 @@ function TrackingResult({ order }: { order: Extract<TrackState, { status: "found
                 {i < order.steps.length - 1 && (
                   <span
                     aria-hidden
-                    className={cn(
+                    className={cx(
                       "absolute top-7 left-[0.6875rem] h-[calc(100%-1.5rem)] w-px",
                       i < currentIndex ? "bg-violet" : "bg-line",
                     )}
@@ -140,7 +140,7 @@ function TrackingResult({ order }: { order: Extract<TrackState, { status: "found
                 )}
                 <span
                   aria-hidden
-                  className={cn(
+                  className={cx(
                     "relative z-10 inline-flex size-6 shrink-0 items-center justify-center rounded-full border",
                     reached ? "border-violet bg-violet text-on-violet" : "border-line-strong bg-bg",
                   )}
@@ -148,7 +148,7 @@ function TrackingResult({ order }: { order: Extract<TrackState, { status: "found
                   {reached && <Check className="size-3.5" />}
                 </span>
                 <div>
-                  <p className={cn("text-sm", reached ? "text-ivory" : "text-slate")}>
+                  <p className={cx("text-sm", reached ? "text-ivory" : "text-slate")}>
                     {ORDER_STATUS_LABEL[s.status]}
                     <span className="sr-only">{reached ? ", done" : ", not yet"}</span>
                   </p>

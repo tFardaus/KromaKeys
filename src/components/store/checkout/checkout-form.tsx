@@ -9,7 +9,7 @@ import { Field, fieldAria } from "@/components/admin/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatBDT } from "@/lib/money";
-import { cn } from "@/lib/utils";
+import { cx } from "@/lib/cx";
 import type { ZoneData } from "@/server/catalog/queries";
 import { cartSubtotal, useCart } from "@/stores/cart";
 import { reconcileCart } from "@/stores/cart-reconcile";
@@ -237,7 +237,7 @@ export function CheckoutForm({ zones }: { zones: ZoneData[] }) {
             return (
               <label
                 key={z.id}
-                className={cn(
+                className={cx(
                   "flex cursor-pointer items-center justify-between gap-4 rounded-lg border px-4 py-3.5 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-violet-text",
                   active
                     ? "border-violet bg-violet/[0.06]"

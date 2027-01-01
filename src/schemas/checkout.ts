@@ -1,4 +1,6 @@
 import { z } from "zod";
+
+z.config({ jitless: true }); // see src/lib/specs.ts
 import { normalizeBdPhone } from "@/lib/phone";
 
 export const MAX_LINES = 30;

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { getAdmin } from "@/lib/auth";
 import { storage } from "@/lib/storage";
 import { ImageRejected, MAX_UPLOAD_BYTES, processUpload } from "@/server/media/process-image";
+import { logger } from "@/lib/logger";
 
 const SCOPES = new Set(["products", "categories"]);
 const OWNER_ID = /^[a-z0-9]{8,40}$/;
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
     if (err instanceof ImageRejected) {
       return Response.json({ error: err.message }, { status: err.status });
     }
-    console.error("upload failed", err instanceof Error ? err.message : err);
+    logger.error("upload failed", { error: err });
     return Response.json({ error: "The image couldn't be saved. Try again." }, { status: 500 });
   }
 }

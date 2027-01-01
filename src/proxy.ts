@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
 import { slugExists } from "@/server/catalog/slug-index";
+import { logger } from "@/lib/logger";
 
 /**
  * Optimistic admin gate (Requirement 12.3). It only checks that a valid session
@@ -49,7 +50,7 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
       }
     } catch (err) {
       // Database unreachable: let the page render and decide (it shows its own 404 or error).
-      console.warn("slug check failed", err instanceof Error ? err.message : err);
+      logger.warn("slug check failed", { error: err });
     }
   }
   return NextResponse.next();

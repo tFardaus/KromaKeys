@@ -18,6 +18,7 @@ import { specsSchemaFor } from "@/lib/specs";
 import { storage } from "@/lib/storage";
 import { id as idSchema } from "@/schemas/common";
 import { newProductSchema, productSchema } from "@/schemas/product";
+import { logger } from "@/lib/logger";
 
 function expireProductTags(productId: string, categoryIds: (string | null | undefined)[]) {
   updateTag(tags.product(productId));
@@ -31,7 +32,7 @@ async function removeStoredFiles(keys: string[]) {
     keys.map((k) =>
       storage()
         .delete(k)
-        .catch((e) => console.warn("storage delete failed", k, e instanceof Error ? e.message : e)),
+        .catch((e) => logger.warn("storage delete failed", { key: k, error: e })),
     ),
   );
 }
