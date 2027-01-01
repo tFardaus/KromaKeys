@@ -35,18 +35,20 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
-        <dl className="self-start border-t border-line font-mono text-sm">
-          {[
-            ["Sourcing", "Direct from the brands"],
-            ["Payment", "Cash on delivery"],
-            ["Delivery", "Across Bangladesh"],
-            ["Prices", "Bangladeshi Taka (BDT)"],
-          ].map(([k, v]) => (
-            <div key={k} className="grid grid-cols-2 border-b border-line py-3.5">
-              <dt className="text-slate">{k}</dt>
-              <dd className="text-ivory">{v}</dd>
-            </div>
-          ))}
+        <div className="self-start">
+          <dl className="border-t border-line font-mono text-sm">
+            {[
+              ["Sourcing", "Direct from the brands"],
+              ["Payment", "Cash on delivery"],
+              ["Delivery", "Across Bangladesh"],
+              ["Prices", "Bangladeshi Taka (BDT)"],
+            ].map(([k, v]) => (
+              <div key={k} className="grid grid-cols-2 border-b border-line py-3.5">
+                <dt className="text-slate">{k}</dt>
+                <dd className="text-ivory">{v}</dd>
+              </div>
+            ))}
+          </dl>
           <div className="pt-6">
             <Link
               href="/shop"
@@ -55,7 +57,7 @@ export default function AboutPage() {
               Shop all products
             </Link>
           </div>
-        </dl>
+        </div>
       </div>
     </Container>
   );

@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { productPath } from "@/lib/seo/urls";
 import type { ProductCardData } from "@/server/catalog/queries";
 import { PriceDisplay } from "./price-display";
+import { productStockStatus } from "@/lib/stock";
 import { StockText } from "./stock-text";
 
 const SIZES = "(min-width:1280px) 25vw, (min-width:768px) 33vw, 50vw";
@@ -62,7 +63,12 @@ export function ProductCard({
             from={p.hasPriceRange}
             size="sm"
           />
-          <StockText stock={p.totalStock} threshold={threshold} className="text-xs" />
+          <StockText
+            stock={p.totalStock}
+            status={productStockStatus([p.maxVariantStock], threshold)}
+            threshold={threshold}
+            className="text-xs"
+          />
         </div>
       </div>
       {/* The link covers the cell, so the cell shows the focus ring. */}

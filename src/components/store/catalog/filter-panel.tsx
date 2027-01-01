@@ -270,7 +270,7 @@ export function FilterPanel({
               Price (৳)
             </legend>
             <div className="clear-left grid grid-cols-2 gap-3">
-              <label className="grid gap-1 text-xs text-slate">
+              <label className="grid min-w-0 gap-1 text-xs text-slate">
                 Min
                 <input
                   type="number"
@@ -281,10 +281,10 @@ export function FilterPanel({
                   value={values.min}
                   onChange={(e) => setValues((v) => ({ ...v, min: e.target.value }))}
                   onBlur={apply}
-                  className="h-10 rounded-sm border border-line-strong bg-surface px-2.5 font-mono text-sm text-ivory"
+                  className="h-10 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-2.5 font-mono text-sm text-ivory"
                 />
               </label>
-              <label className="grid gap-1 text-xs text-slate">
+              <label className="grid min-w-0 gap-1 text-xs text-slate">
                 Max
                 <input
                   type="number"
@@ -295,7 +295,7 @@ export function FilterPanel({
                   value={values.max}
                   onChange={(e) => setValues((v) => ({ ...v, max: e.target.value }))}
                   onBlur={apply}
-                  className="h-10 rounded-sm border border-line-strong bg-surface px-2.5 font-mono text-sm text-ivory"
+                  className="h-10 w-full min-w-0 rounded-sm border border-line-strong bg-surface px-2.5 font-mono text-sm text-ivory"
                 />
               </label>
             </div>

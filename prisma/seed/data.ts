@@ -52,7 +52,7 @@ export const categories = [
     sortOrder: 0,
     description:
       "PBT and ABS keycap sets in Cherry, MOA, XDA and OEM profiles. Every set is checked for warping and legend quality before it ships.",
-    metaTitle: "Keycap Sets in Bangladesh: PBT & ABS, Cherry, MOA, XDA | KromaKeys",
+    metaTitle: "Keycap Sets in Bangladesh: PBT, ABS, Cherry, MOA | KromaKeys",
     metaDescription:
       "Shop PBT and ABS keycap sets in Cherry, MOA, XDA and OEM profiles. Quality checked in Dhaka, cash on delivery across Bangladesh.",
   },
@@ -62,7 +62,7 @@ export const categories = [
     sortOrder: 1,
     description:
       "Linear, tactile and clicky mechanical switches in 35, 70 and 90 piece packs. Authentic stock from Akko, Gateron and Kailh.",
-    metaTitle: "Mechanical Keyboard Switches: Linear, Tactile, Clicky | KromaKeys",
+    metaTitle: "Keyboard Switches: Linear, Tactile, Clicky | KromaKeys",
     metaDescription:
       "Authentic Akko, Gateron and Kailh switches in 35, 70 and 90 piece packs. Compare actuation force and travel, pay cash on delivery.",
   },

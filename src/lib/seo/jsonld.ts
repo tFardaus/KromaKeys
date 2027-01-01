@@ -95,6 +95,7 @@ type ProductForSchema = {
   shortDescription: string | null;
   description: string;
   images: { url: string }[];
+  type: "SWITCH" | "KEYCAP" | "ACCESSORY";
   variantAxis: "SIZE" | "COLOR" | "PATTERN" | "MATERIAL" | null;
   variants: { name: string; sku: string; price: number; stock: number }[];
 };
@@ -139,6 +140,9 @@ export function productJsonLd(p: ProductForSchema) {
     });
   }
 
+  // variesBy is required (Requirement 22.3). Keycap kits (Base, Novelties, Full) differ by the
+  // size of the set, so they fall back to size when the admin hasn't picked an axis.
+  const axis = p.variantAxis ?? (p.type === "KEYCAP" ? "SIZE" : null);
   return clean({
     "@context": "https://schema.org",
     "@type": "ProductGroup",
@@ -148,7 +152,7 @@ export function productJsonLd(p: ProductForSchema) {
     description,
     brand,
     productGroupID: p.id,
-    variesBy: p.variantAxis ? VARIES_BY[p.variantAxis] : undefined,
+    variesBy: axis ? VARIES_BY[axis] : undefined,
     hasVariant: p.variants.map((v) => {
       const variantUrl = `${url}?variant=${encodeURIComponent(v.sku)}`;
       return {
@@ -156,10 +160,10 @@ export function productJsonLd(p: ProductForSchema) {
         name: `${p.name}, ${v.name}`,
         sku: v.sku,
         image: images[0],
-        ...(p.variantAxis === "SIZE" ? { size: v.name } : {}),
-        ...(p.variantAxis === "COLOR" ? { color: v.name } : {}),
-        ...(p.variantAxis === "PATTERN" ? { pattern: v.name } : {}),
-        ...(p.variantAxis === "MATERIAL" ? { material: v.name } : {}),
+        ...(axis === "SIZE" ? { size: v.name } : {}),
+        ...(axis === "COLOR" ? { color: v.name } : {}),
+        ...(axis === "PATTERN" ? { pattern: v.name } : {}),
+        ...(axis === "MATERIAL" ? { material: v.name } : {}),
         offers: offer(variantUrl, v.price, v.stock),
       };
     }),

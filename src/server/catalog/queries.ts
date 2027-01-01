@@ -32,6 +32,8 @@ export type ProductCardData = {
   hasPriceRange: boolean;
   /** Sum of stock over active variants */
   totalStock: number;
+  /** Highest single-variant stock, for the per-variant Low Stock rule */
+  maxVariantStock: number;
   image: ImageData | null;
 };
 
@@ -125,6 +127,7 @@ function toCard(p: CardRow): ProductCardData {
     compareAtPrice: compare !== null && compare > cheapest.price ? compare : null,
     hasPriceRange: prices.size > 1,
     totalStock: p.variants.reduce((s, v) => s + Math.max(0, v.stock), 0),
+    maxVariantStock: Math.max(0, ...p.variants.map((v) => v.stock)),
     image: p.images[0] ?? null,
   };
 }

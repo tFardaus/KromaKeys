@@ -74,7 +74,7 @@ export async function createProduct(input: unknown): Promise<ActionResult<{ id: 
           : parsed.data.type === "KEYCAP"
             ? "Kit"
             : "Option",
-      variantAxis: parsed.data.type === "SWITCH" ? "SIZE" : null,
+      variantAxis: parsed.data.type === "ACCESSORY" ? null : "SIZE", // pack size or kit size
       specs: parsed.data.type === "ACCESSORY" ? { custom: [] } : {},
     },
     select: { id: true },

@@ -31,7 +31,7 @@
   --kk-muted: #5b616e; /* ~5.8:1 on ivory */
 
   /* Status, always paired with a text label */
-  --kk-success: #15803d;
+  --kk-success: #166534; /* 4.5:1 on the selected-variant tint too */
   --kk-warning: #b45309;
   --kk-danger: #b91c1c;
 

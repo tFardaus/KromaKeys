@@ -20,7 +20,7 @@ Two modes. Dark is the brief's palette. Light uses the same brand colors. Tokens
 | Accent fill | `#6D28D9`, hover `#7C3AED` | same | `bg-violet`, `hover:bg-violet-hover` |
 | Accent text, focus ring | `#6D28D9` | `#A78BFA` | `text-violet-text` |
 | Text on violet | `#F8F7F4` | same | `text-on-violet` |
-| In stock / low / out | `#15803D` / `#B45309` / secondary | `#4ADE80` / `#FBBF24` / secondary | `text-success` / `text-warning` / `text-slate` |
+| In stock / low / out | `#166534` / `#B45309` / secondary | `#4ADE80` / `#FBBF24` / secondary | `text-success` / `text-warning` / `text-slate` |
 
 Strategy: restrained. The ground is neutral, and violet marks only the active item: the selected ledger row, the primary button, the current thumbnail, the current page number and the announcement bar. Stock is always text, with color as a second signal.
 
