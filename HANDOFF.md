@@ -1,6 +1,6 @@
 # KromaKeys: session handoff
 
-Last updated: 1 January 2027, end of session 2 (phases 1 to 4 done and pushed; Phase 5 partly done and **uncommitted**, see section 4 "Phase 5").
+Last updated: 1 January 2027, session 3 (phases 1 to 4 done; Phase 5 part 1 committed and pushed as `12cc565`; README written; see "Session 3 update" in section 4).
 Read this first, then the spec in `.kiro/specs/kromakeys-store/` (`requirements.md`, `design.md`, `tasks.md`). The spec is the source of truth. This file records state, decisions made in conversation, and traps already hit.
 
 ## 1. What the project is
@@ -127,6 +127,11 @@ Lighthouse mobile results (`scripts/design/lighthouse.ps1`, lighthouse@12 with t
 - **Not met: simulated LCP ≤ 2.5 s.** Observed LCP is 0.16 to 0.56 s; the simulation charges the roughly 110 KB React/Next baseline on slow 4G. A run with `--throttling-method=devtools` (real applied throttling) was started and **interrupted, result unknown**; run it next. Real confirmation needs a deployed build (CDN, brotli) or CrUX field data.
 - **SEO 92 on category and shop is a lab artifact, not a defect.** Those pages' `generateMetadata` reads `searchParams`, so Next streams the description and canonical into `<body>` for normal browsers and Googlebot (Next documents Googlebot as verified to read streamed metadata). For HTML-limited bots (Bingbot, Google-InspectionTool, Storebot-Google, facebookexternalhit, Chrome-Lighthouse UA strings and others), Next blocks and puts them in `<head>`, which curl checks with those UAs confirmed. Lighthouse 12's emulated UA doesn't match, so it flags a missing description. Don't set `htmlLimitedBots: /.*/`; it slows every catalog response. If the owner wants the canonical in `<head>` for plain Googlebot too, the only option is making catalog metadata independent of the query (for example noindex via an `X-Robots-Tag` header from the proxy), which loses the self-canonical on `?page=2`.
 
+### Session 3 update
+- Re-verified before committing: `tsc` clean, `admin_phase2` 17/17, `storefront_phase3` 14/14 (drawer focus return works), `checkout_phase4` 14/14, `order-concurrency` 8/8. Phase 5 part 1 is committed (`12cc565`) and pushed. `5a0cf1d` removes a stray `.commitmsg.tmp` that `git add -A` picked up; write the message file outside the repo next time. The next order number is KK-2027-0013 or later.
+- **LCP check resolved.** Lighthouse with `--throttling-method=devtools` (applied throttling): home LCP 2.02 s, category 2.14 s, product 2.26 s, perf 93 to 96, CLS 0. That meets the 2.5 s target. Product TBT read 249 ms under devtools throttling against 34 ms simulated; treat it as noise unless field data disagrees.
+- `README.md` is written (task 31, README part).
+- Still open: keyboard and screen-reader pass, `impeccable audit`, `/checkout` and `/track-order` JS size, task 29 (needs the owner's decision on installing the SEO runtime), checkpoint 19 (needs a public URL), the `code-review` pass, ticking tasks 27 and 28 in `tasks.md`, and the owner questions in section 5 items 6 and 7.
 ## 5. In progress / immediate next steps
 
 1. **Re-verify, then commit Phase 5 so far.**

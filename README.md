@@ -1,36 +1,96 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# KromaKeys
 
-## Getting Started
+E-commerce store and admin panel for mechanical keyboard keycaps, switches and accessories, sold in Bangladesh. Prices are in BDT, checkout is guest-only, and payment is cash on delivery.
 
-First, run the development server:
+Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Prisma 7 on Supabase Postgres, Auth.js v5 (beta, pinned), Supabase Storage.
+
+The spec is the source of truth: `.kiro/specs/kromakeys-store/` (`requirements.md`, `design.md`, `tasks.md`). Product context is in `PRODUCT.md` and the design system is in `DESIGN.md`.
+
+## Requirements
+
+- Node.js 24 and npm 11
+- A Postgres database (the project uses a Supabase project with a dedicated `kromakeys` schema and role)
+- Optional: a Supabase Storage bucket for images. Without it, use `STORAGE_DRIVER=local` in development.
+
+## Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install            # also runs prisma generate
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local`. Never commit it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | Runtime connection (Supavisor transaction pooler, port 6543) as the `kromakeys_app` role |
+| `DIRECT_URL` | Migrations and seed (session pooler, port 5432) |
+| `DB_SCHEMA` | Postgres schema holding every table (default `kromakeys`) |
+| `AUTH_SECRET` | 32+ random characters (`npx auth secret`) |
+| `SITE_URL` | Absolute base URL. Empty locally. On Vercel it falls back to the production URL. |
+| `INDEXING_ENABLED` | `true` only once the real domain is attached. Otherwise every page is `noindex` and `robots.txt` disallows all crawling. |
+| `STORAGE_DRIVER` | `local` (writes to `public/uploads`, development only) or `supabase` |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Required when `STORAGE_DRIVER=supabase`. The key is server-only. |
+| `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME` | First admin account created by the seed |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Database
 
-## Learn More
+```bash
+npm run db:deploy      # apply migrations (prisma migrate deploy)
+npm run db:seed        # categories, products, variants, images, zones, settings, admin
+```
 
-To learn more about Next.js, take a look at the following resources:
+The seed only creates missing rows, so running it twice creates no duplicates. Prisma CLI settings are in `prisma7.config.ts`. Provisioning scripts for the Supabase schema, role and bucket are in `scripts/db/`. `scripts/db/teardown.sql` removes the whole schema and role, so run it only on purpose.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Development
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev            # http://localhost:3000
+npm run typecheck
+npm run lint
+npm run format
+npm run build          # prisma generate + next build
+npm run start -- -p 3100
+```
 
-## Deploy on Vercel
+The admin panel is at `/admin`. Sign in with the seeded admin account.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Scripts that import server code must run with `--conditions=react-server`, otherwise `server-only` throws.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tests
+
+There are no unit tests. Verification is done with end-to-end scripts against a production build and with database checks. Start a build first:
+
+```bash
+npm run build && npm run start -- -p 3100
+```
+
+Then, in another terminal (the e2e scripts use Python with Playwright and the installed Edge browser):
+
+```bash
+python -m venv .venv
+.venv\Scripts\pip install playwright
+$env:PYTHONIOENCODING='utf-8'
+.venv\Scripts\python tests\e2e\admin_phase2.py        # admin CRUD, auth, uploads, inventory
+.venv\Scripts\python tests\e2e\storefront_phase3.py   # SEO markup, filters, gallery, theme (read-only)
+.venv\Scripts\python tests\e2e\checkout_phase4.py     # full purchase flow, creates and removes one order
+npx tsx scripts/db/verify.ts                          # schema, RLS and isolation checks
+npx tsx --conditions=react-server scripts/db/order-concurrency.ts   # oversell, cancel-once, rate limit
+```
+
+Each checkout run and concurrency run consumes order numbers. Lighthouse runs: `scripts/design/lighthouse.ps1` against a running build.
+
+## Deployment (Vercel)
+
+1. Create the project and set every variable above in the Vercel environment. Use `STORAGE_DRIVER=supabase`.
+2. Run `npm run db:deploy` against the production database, then `npm run db:seed` once.
+3. Deploy. Pages stay `noindex` until `INDEXING_ENABLED=true`.
+4. When the domain is attached, set `SITE_URL` to it and `INDEXING_ENABLED=true`, then redeploy. Submit `/sitemap.xml` in Google Search Console.
+
+## Security notes
+
+- Admin routes are gated in `src/proxy.ts` and again in every server action and route handler through `requireAdmin()` / `getAdmin()`.
+- Order totals are computed on the server from database prices. Stock is locked and deducted inside the order transaction.
+- The Content-Security-Policy uses no nonces so pages can stay statically prerendered. It allows `'unsafe-inline'` scripts. See `design.md`, "Security".
+- The logger (`src/lib/logger.ts`) redacts personal data. Do not log customer fields directly.
+- The Supabase secret key is the project-wide default. Create a dedicated one for KromaKeys before launch.
