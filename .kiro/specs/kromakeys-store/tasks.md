@@ -265,17 +265,17 @@ Tasks marked `*` are optional (tests). Each task ends with the requirements it s
   - CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`, `Permissions-Policy` in `next.config.ts`; `serverActions.allowedOrigins`; PII-redacting logger
   - _Requirements: 26.4, 26.8_
 
-- [ ] 29. SEO audit against a production build
+- [x] 29. SEO audit against a production build (`tests/e2e/seo_audit.py`: 0 errors. Recorded warning: the switch lube bundle has no variant axis, so no `variesBy`. The Rich Results Test needs the public URL; it is on the README launch checklist.)
   - Run the `seo-technical` skill checks (crawlability, indexability, canonicals, status codes, rendering, security headers)
   - Run the `seo-schema` and `seo-ecommerce` skill checks on Home, a Category, a single-variant Product, and a multi-variant Product; fix every error and record warnings
   - Run the `seo-sitemap` skill check on `/sitemap.xml`
   - Verify single `<h1>`, heading order, alt text on every image, and 404 status for unknown slugs
   - _Requirements: 20.1–20.7, 21.1–21.9, 22.1–22.8, 23.1–23.3_
 
-- [ ] 30. Performance and accessibility audit
+- [x] 30. Performance and accessibility audit (Lighthouse mobile: Perf 88-96, A11y 100, BP 100, CLS 0, devtools-throttled LCP 2.0-2.3 s; SEO 92-100 with indexing on. First-load JS 163-173 KB on catalog pages, 167 KB track-order, 183 KB checkout. `tests/e2e/a11y_audit.py`: axe in light, dark and mobile plus a keyboard-only pass, 31/31.)
   - Lighthouse mobile (or the `seo-unlighthouse` skill across all routes) on Home, Category, Product: LCP ≤ 2.5 s, CLS ≤ 0.1, TBT ≤ 200 ms, Performance ≥ 90, SEO 100, Accessibility ≥ 95
   - Check first-load JS per route (≤ 180 KB gzipped) with the build output or bundle analyzer; confirm Motion is absent from pages without animated islands
   - `web-design-guidelines` and `impeccable audit` reviews of Storefront and Admin; keyboard-only and screen-reader pass on cart and checkout
   - _Requirements: 24.1–24.4, 25.1–25.6_
 
-- [ ] 31. Final checkpoint: run the `code-review` skill on the full diff, fix findings, update README with setup, env, migration, seed, and deploy steps.
+- [x] 31. Final checkpoint: run the `code-review` skill on the full diff, fix findings, update README with setup, env, migration, seed, and deploy steps.

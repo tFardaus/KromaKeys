@@ -74,11 +74,13 @@ $env:PYTHONIOENCODING='utf-8'
 .venv\Scripts\python tests\e2e\admin_phase2.py        # admin CRUD, auth, uploads, inventory
 .venv\Scripts\python tests\e2e\storefront_phase3.py   # SEO markup, filters, gallery, theme (read-only)
 .venv\Scripts\python tests\e2e\checkout_phase4.py     # full purchase flow, creates and removes one order
+.venv\Scripts\python tests\e2e\seo_audit.py           # every sitemap URL: h1, headings, alt, canonical, meta, JSON-LD, 404s
+.venv\Scripts\python tests\e2e\a11y_audit.py          # axe-core (light, dark, mobile) and a keyboard-only cart and checkout pass
 npx tsx scripts/db/verify.ts                          # schema, RLS and isolation checks
 npx tsx --conditions=react-server scripts/db/order-concurrency.ts   # oversell, cancel-once, rate limit
 ```
 
-Each checkout run and concurrency run consumes order numbers. Lighthouse runs: `scripts/design/lighthouse.ps1` against a running build.
+`a11y_audit.py` needs axe-core unpacked into `.preview/axe` once (`npm pack axe-core@4` there, then `tar -xzf`); it is not a project dependency. Each checkout run and concurrency run consumes order numbers. Lighthouse runs: `scripts/design/lighthouse.ps1` against a running build.
 
 ## Deployment (Vercel)
 
@@ -86,6 +88,18 @@ Each checkout run and concurrency run consumes order numbers. Lighthouse runs: `
 2. Run `npm run db:deploy` against the production database, then `npm run db:seed` once.
 3. Deploy. Pages stay `noindex` until `INDEXING_ENABLED=true`.
 4. When the domain is attached, set `SITE_URL` to it and `INDEXING_ENABLED=true`, then redeploy. Submit `/sitemap.xml` in Google Search Console.
+
+## Launch checklist
+
+These need the owner, a public URL, or a data change, so they are not automated:
+
+- [ ] Create a dedicated Supabase secret key for KromaKeys (the current key is the project-wide default shared with another app) and set it as `SUPABASE_SERVICE_ROLE_KEY`.
+- [ ] Rotate the seeded admin password (`scripts/db/rotate-secrets.ps1`).
+- [ ] Reset the order counter so real orders start at KK-<year>-0001. Tests consume numbers: `DELETE FROM kromakeys."OrderCounter" WHERE year = <year>` (only while no real orders exist).
+- [ ] Replace the generated placeholder images with real product photos, and verify the third-party switch specs in the catalog.
+- [ ] Review the drafted copy: About page, home and shop meta descriptions, 404 text.
+- [ ] Deploy, attach the domain, set `SITE_URL` and `INDEXING_ENABLED=true`, then run Google's Rich Results Test on a single-variant and a multi-variant product, and submit the sitemap.
+- [ ] Optional: pick a variant axis for multi-variant accessories (for example the switch lube bundle) so their `ProductGroup` gets `variesBy`.
 
 ## Security notes
 
