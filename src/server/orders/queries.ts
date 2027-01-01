@@ -1,9 +1,21 @@
 import "server-only";
 import { db } from "@/lib/db";
 
+const TOKEN = /^[A-Za-z0-9_-]{20,64}$/;
+
+/** Used by the proxy so an unknown confirmation link gets a real 404 (Requirement 20.7). */
+export async function orderTokenExists(token: string): Promise<boolean> {
+  if (!TOKEN.test(token)) return false;
+  const row = await db.order.findUnique({
+    where: { confirmationToken: token },
+    select: { id: true },
+  });
+  return row !== null;
+}
+
 /** Full order for the customer's confirmation page. Token lookups are never cached. */
 export async function getOrderByToken(token: string) {
-  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) return null;
+  if (!TOKEN.test(token)) return null;
   return db.order.findUnique({
     where: { confirmationToken: token },
     select: {

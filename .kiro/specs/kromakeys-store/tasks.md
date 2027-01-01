@@ -255,13 +255,13 @@ Tasks marked `*` are optional (tests). Each task ends with the requirements it s
 
 ## Phase 5: SEO, performance, and quality audit
 
-- [ ] 27. Crawl controls
-  - [ ] 27.1 `sitemap.ts` and `robots.ts`
+- [x] 27. Crawl controls
+  - [x] 27.1 `sitemap.ts` and `robots.ts`
     - Sitemap with static pages, active Categories, Published Products, `lastModified`, primary image; tag-cached with at most 1-hour life
     - robots.txt allowing the Storefront, disallowing `/admin`, `/api`, `/checkout`, `/order/`, referencing the sitemap
     - _Requirements: 23.1–23.5_
 
-- [ ] 28. Security headers
+- [x] 28. Security headers
   - CSP, HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`, `Permissions-Policy` in `next.config.ts`; `serverActions.allowedOrigins`; PII-redacting logger
   - _Requirements: 26.4, 26.8_
 

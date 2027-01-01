@@ -18,7 +18,7 @@ export type CheckoutState =
       message: string;
       fieldErrors?: Record<string, string>;
       shortages?: Shortage[];
-      unavailable?: string[];
+      unavailable?: { variantId: string; name: string }[];
     }
   /** Honeypot hit: looks like success, creates nothing (Requirement 26.6). */
   | { status: "received" };
@@ -90,7 +90,7 @@ export async function placeOrderAction(
         return {
           status: "error",
           message: "Some items are no longer available. Remove them from your cart and try again.",
-          unavailable: result.items.map((i) => i.variantId),
+          unavailable: result.items,
         };
       case "ZONE_INACTIVE":
         return {

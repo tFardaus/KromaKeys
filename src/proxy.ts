@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { authConfig } from "@/auth.config";
 import { slugExists } from "@/server/catalog/slug-index";
+import { orderTokenExists } from "@/server/orders/queries";
 import { logger } from "@/lib/logger";
 
 /**
@@ -26,6 +27,11 @@ const adminGate = auth((req) => {
 });
 
 const CATALOG = /^\/(product|category)\/([^/]+)\/?$/;
+const ORDER = /^\/order\/([^/]+)\/?$/;
+
+const notFound = (req: NextRequest) =>
+  // Any unmatched path renders the global not-found page with status 404.
+  NextResponse.rewrite(new URL("/404", req.nextUrl), { status: 404 });
 
 export async function proxy(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;
@@ -45,17 +51,26 @@ export async function proxy(req: NextRequest, event: NextFetchEvent) {
     }
     try {
       if (!(await slugExists(kind, slug))) {
-        // Any unmatched path renders the global not-found page with status 404.
-        return NextResponse.rewrite(new URL("/404", req.nextUrl), { status: 404 });
+        return notFound(req);
       }
     } catch (err) {
       // Database unreachable: let the page render and decide (it shows its own 404 or error).
       logger.warn("slug check failed", { error: err });
     }
   }
+  // Unknown order confirmation links: same treatment (the page streams after the shell).
+  const order = ORDER.exec(pathname);
+  if (order) {
+    try {
+      if (!(await orderTokenExists(order[1]!))) return notFound(req);
+    } catch (err) {
+      logger.warn("order token check failed", { error: err });
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/product/:slug", "/category/:slug"],
+  matcher: ["/admin/:path*", "/product/:slug", "/category/:slug", "/order/:token"],
 };

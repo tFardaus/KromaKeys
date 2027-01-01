@@ -11,7 +11,7 @@ import { categoryPath, productPath } from "@/lib/seo/urls";
 import { getHomeData, getSettings } from "@/server/catalog/queries";
 
 export const metadata = buildMetadata({
-  title: "KromaKeys | Mechanical Keyboard Keycaps & Switches in Bangladesh",
+  title: "KromaKeys | Keyboard Keycaps & Switches in Bangladesh",
   fallbackTitle: "KromaKeys",
   fallbackDescription:
     "Authentic mechanical keyboard switches, PBT and ABS keycap sets, and accessories, sourced direct from the brands. Cash on delivery across Bangladesh.",

@@ -28,7 +28,7 @@ export async function generateMetadata({
   const name = q.page > 1 ? `${c.name}, page ${q.page}` : c.name;
   return buildMetadata({
     title: q.page > 1 ? null : c.metaTitle,
-    fallbackTitle: `${name} in Bangladesh`,
+    fallbackTitle: name,
     description: c.metaDescription,
     fallbackDescription:
       c.description ||

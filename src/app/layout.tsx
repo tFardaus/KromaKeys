@@ -25,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "KromaKeys | Mechanical Keyboard Keycaps & Switches in Bangladesh",
+    default: "KromaKeys | Keyboard Keycaps & Switches in Bangladesh",
     template: "%s | KromaKeys",
   },
   description:

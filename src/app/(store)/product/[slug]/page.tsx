@@ -139,7 +139,7 @@ async function ProductContent({ params }: Pick<PageProps<"/product/[slug]">, "pa
         </section>
 
         {specs.length > 0 && (
-          <aside aria-labelledby="specs">
+          <section aria-labelledby="specs">
             <h2 id="specs" className="text-2xl tracking-[-0.025em]">
               Technical specs
             </h2>
@@ -155,7 +155,7 @@ async function ProductContent({ params }: Pick<PageProps<"/product/[slug]">, "pa
                 ))}
               </tbody>
             </table>
-          </aside>
+          </section>
         )}
       </Container>
 

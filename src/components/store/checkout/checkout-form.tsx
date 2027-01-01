@@ -162,13 +162,20 @@ export function CheckoutForm({ zones }: { zones: ZoneData[] }) {
               </>
             )}
             {unavailable.length > 0 && (
-              <button
-                type="button"
-                onClick={() => unavailable.forEach(remove)}
-                className="mt-3 inline-flex h-9 items-center rounded-md border border-line bg-bg px-3 text-sm text-ivory hover:border-line-strong"
-              >
-                Remove unavailable items
-              </button>
+              <>
+                <ul className="mt-2 grid gap-1 font-mono text-xs">
+                  {unavailable.map((u) => (
+                    <li key={u.variantId}>{u.name}: no longer available</li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => unavailable.forEach((u) => remove(u.variantId))}
+                  className="mt-3 inline-flex h-9 items-center rounded-md border border-line bg-bg px-3 text-sm text-ivory hover:border-line-strong"
+                >
+                  Remove unavailable items
+                </button>
+              </>
             )}
           </div>
         )}

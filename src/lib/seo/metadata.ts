@@ -54,13 +54,9 @@ export function buildMetadata(input: {
   };
 }
 
-/** Stored title as-is (brand appended when missing), else "<name> | KromaKeys", max 60 chars. */
+/** Stored title as-is (Requirement 21.1), else "<name> | KromaKeys", max 60 chars (21.2). */
 export function metaTitle(stored: string | null | undefined, name: string): string {
-  const clean = stored?.trim();
-  if (clean) {
-    return /kromakeys/i.test(clean) ? clean : withBrand(clean);
-  }
-  return withBrand(name);
+  return stored?.trim() || withBrand(name);
 }
 
 function withBrand(text: string): string {
