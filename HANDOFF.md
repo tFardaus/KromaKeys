@@ -30,7 +30,7 @@ An e-commerce store plus admin panel for KromaKeys, which sells mechanical keybo
 - **Supabase MCP server:** it showed no tools in session 1 and probably needs re-authentication in Kiro's MCP view. Everything was done with the CLI instead.
 - **Python venv:** `.venv/` (git-ignored) has Playwright. It uses the installed **Edge** (`channel="msedge"`); no browser download is needed.
 - **`.env.local`:** exists and is complete, with real secrets. Never print or commit it. It holds DATABASE_URL (6543 pooler), DIRECT_URL (5432), AUTH_SECRET, the Supabase URL and secret key (`sb_secret_…`), the publishable key (used only by `scripts/db/verify.ts`), and SEED_ADMIN_EMAIL (`admin@kromakeys.local`) and SEED_ADMIN_PASSWORD (generated). The user can read the admin password in `.env.local`.
-- **Git:** a repo exists (from create-next-app) with **no commits yet**. Ask the user before the first commit.
+- **Git:** the remote is the private GitHub repo **https://github.com/tFardaus/KromaKeys** (`origin`, branch `master`), created with `gh` (logged in as tFardaus). Commit `2938e5d` holds phases 1 to 3 on top of the create-next-app commit. Secrets (`.env.local`), `.venv/`, `supabase/.temp/`, `.preview/` and `src/generated/` are git-ignored; keep it that way.
 
 ### Commands
 
