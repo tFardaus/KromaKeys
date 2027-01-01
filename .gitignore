@@ -56,9 +56,12 @@ next-env.d.ts
 # local python tooling for browser tests
 /.venv/
 
-# AI assistant tooling (skills, agents, design-tool state). Local only; not part of the app.
-/.kiro/*
-!/.kiro/specs/
+# Internal planning, AI assistant notes and tooling. Kept locally, never published.
+/.kiro/
 /.agents/
-/.impeccable/*
-!/.impeccable/surfaces/
+/.impeccable/
+/HANDOFF.md
+/AGENTS.md
+/CLAUDE.md
+/PRODUCT.md
+/DESIGN.md

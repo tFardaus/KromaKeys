@@ -4,10 +4,6 @@ E-commerce store and admin panel for mechanical keyboard keycaps, switches and a
 
 Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind CSS 4, shadcn/ui, Prisma 7 on Supabase Postgres, Auth.js v5 (beta, pinned), Supabase Storage.
 
-The spec is the source of truth: `.kiro/specs/kromakeys-store/` (`requirements.md`, `design.md`, `tasks.md`). Product context is in `PRODUCT.md` and the design system is in `DESIGN.md`.
-
-AI assistant tooling (`.kiro/skills`, `.kiro/agents`, `.agents/`, Impeccable state) is kept locally and not committed. The app doesn't use it at build or run time.
-
 ## Requirements
 
 - Node.js 24 and npm 11
@@ -91,22 +87,10 @@ npx tsx --conditions=react-server scripts/db/order-concurrency.ts   # oversell, 
 3. Deploy. Pages stay `noindex` until `INDEXING_ENABLED=true`.
 4. When the domain is attached, set `SITE_URL` to it and `INDEXING_ENABLED=true`, then redeploy. Submit `/sitemap.xml` in Google Search Console.
 
-## Launch checklist
-
-These need the owner, a public URL, or a data change, so they are not automated:
-
-- [ ] Create a dedicated Supabase secret key for KromaKeys (the current key is the project-wide default shared with another app) and set it as `SUPABASE_SERVICE_ROLE_KEY`.
-- [ ] Rotate the seeded admin password (`scripts/db/rotate-secrets.ps1`).
-- [ ] Reset the order counter so real orders start at KK-<year>-0001. Tests consume numbers: `DELETE FROM kromakeys."OrderCounter" WHERE year = <year>` (only while no real orders exist).
-- [ ] Replace the generated placeholder images with real product photos, and verify the third-party switch specs in the catalog.
-- [ ] Review the drafted copy: About page, home and shop meta descriptions, 404 text.
-- [ ] Deploy, attach the domain, set `SITE_URL` and `INDEXING_ENABLED=true`, then run Google's Rich Results Test on a single-variant and a multi-variant product, and submit the sitemap.
-- [ ] Optional: pick a variant axis for multi-variant accessories (for example the switch lube bundle) so their `ProductGroup` gets `variesBy`.
-
 ## Security notes
 
 - Admin routes are gated in `src/proxy.ts` and again in every server action and route handler through `requireAdmin()` / `getAdmin()`.
 - Order totals are computed on the server from database prices. Stock is locked and deducted inside the order transaction.
-- The Content-Security-Policy uses no nonces so pages can stay statically prerendered. It allows `'unsafe-inline'` scripts. See `design.md`, "Security".
+- The Content-Security-Policy uses no nonces so pages can stay statically prerendered. It allows `'unsafe-inline'` scripts for Next's inline payload and the theme script; revisit this if third-party scripts are added.
 - The logger (`src/lib/logger.ts`) redacts personal data. Do not log customer fields directly.
-- The Supabase secret key is the project-wide default. Create a dedicated one for KromaKeys before launch.
+- Change the seeded admin password after the first deploy (`scripts/db/rotate-secrets.ps1`).
