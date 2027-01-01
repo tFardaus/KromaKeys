@@ -5,9 +5,12 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { placeOrderAction, type CheckoutState } from "@/actions/checkout";
-import { Field, fieldAria } from "@/components/admin/field";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import {
+  fieldAria,
+  StoreField as Field,
+  StoreInput as Input,
+  StoreTextarea as Textarea,
+} from "@/components/store/form-controls";
 import { formatBDT } from "@/lib/money";
 import { cx } from "@/lib/cx";
 import type { ZoneData } from "@/server/catalog/queries";

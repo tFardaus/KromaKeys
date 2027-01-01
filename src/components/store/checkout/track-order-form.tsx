@@ -3,8 +3,11 @@
 import { Check, Loader2 } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { trackOrder, type TrackState } from "@/actions/tracking";
-import { Field, fieldAria } from "@/components/admin/field";
-import { Input } from "@/components/ui/input";
+import {
+  fieldAria,
+  StoreField as Field,
+  StoreInput as Input,
+} from "@/components/store/form-controls";
 import { formatDateTime } from "@/lib/dates";
 import { formatBDT } from "@/lib/money";
 import { ORDER_STATUS_LABEL } from "@/lib/order-status";
