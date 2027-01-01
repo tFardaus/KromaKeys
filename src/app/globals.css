@@ -1,26 +1,318 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Light and dark modes. The inline script in the root layout sets .dark or .light on <html>
+   from the saved choice or the system setting; without JavaScript the site is light. */
+@custom-variant dark (&:is(.dark *));
+/* `js:` applies once the inline head script has run (progressive enhancement). */
+@custom-variant js (&:is(.js *));
+
+/* --------------------------------------------------------------------------
+   Brand tokens. Dark values are fixed by the brief; light values are derived
+   from the same brand colors (PRODUCT.md, design.md "Design System").
+   -------------------------------------------------------------------------- */
+:root {
+  /* Surfaces */
+  --kk-bg: #f8f7f4; /* Warm PBT Ivory */
+  --kk-surface: #ffffff;
+  --kk-surface-raised: #f1efea;
+  --kk-border: #e3e0d8;
+  --kk-border-strong: #cfcbc1;
+
+  /* Accent: Chroma Violet. On ivory #6D28D9 also passes as text (~6.6:1). */
+  --kk-accent: #6d28d9;
+  --kk-accent-hover: #7c3aed;
+  --kk-accent-text: #6d28d9;
+  --kk-on-accent: #f8f7f4; /* Text on violet fills, both modes (~7.5:1) */
+
+  /* Text */
+  --kk-fg: #111318;
+  --kk-muted: #5b616e; /* ~5.8:1 on ivory */
+
+  /* Status, always paired with a text label */
+  --kk-success: #15803d;
+  --kk-warning: #b45309;
+  --kk-danger: #b91c1c;
+
+  --kk-shadow: 17 19 24; /* rgb triplet for soft shadows */
+
+  color-scheme: light;
+}
+
+.dark {
+  --kk-bg: #111318; /* Midnight Keycap Charcoal */
+  --kk-surface: #181b22;
+  --kk-surface-raised: #1f232c;
+  --kk-border: #272a34;
+  --kk-border-strong: #353947;
+
+  /* #6D28D9 as text on bg is ~2.3:1, so accent text uses a lighter tint (~6.8:1). */
+  --kk-accent: #6d28d9;
+  --kk-accent-hover: #7c3aed;
+  --kk-accent-text: #a78bfa;
+
+  --kk-fg: #f8f7f4;
+  --kk-muted: #9ca3af; /* ~7:1 on bg */
+
+  --kk-success: #4ade80;
+  --kk-warning: #fbbf24;
+  --kk-danger: #f87171;
+
+  --kk-shadow: 0 0 0;
+
+  color-scheme: dark;
+}
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* shadcn/ui semantic variables, mapped to brand tokens */
+  --background: var(--kk-bg);
+  --foreground: var(--kk-fg);
+  --card: var(--kk-surface);
+  --card-foreground: var(--kk-fg);
+  --popover: var(--kk-surface-raised);
+  --popover-foreground: var(--kk-fg);
+  --primary: var(--kk-accent);
+  --primary-foreground: var(--kk-on-accent);
+  --secondary: var(--kk-surface-raised);
+  --secondary-foreground: var(--kk-fg);
+  --muted: var(--kk-surface-raised);
+  --muted-foreground: var(--kk-muted);
+  --accent: var(--kk-surface-raised);
+  --accent-foreground: var(--kk-fg);
+  --destructive: var(--kk-danger);
+  --border: var(--kk-border);
+  --input: var(--kk-border-strong);
+  --ring: var(--kk-accent-text);
+  --chart-1: var(--kk-accent-text);
+  --chart-2: var(--kk-success);
+  --chart-3: var(--kk-warning);
+  --chart-4: var(--kk-danger);
+  --chart-5: var(--kk-muted);
+  --radius: 0.5rem;
+  --sidebar: var(--kk-surface);
+  --sidebar-foreground: var(--kk-fg);
+  --sidebar-primary: var(--kk-accent);
+  --sidebar-primary-foreground: var(--kk-on-accent);
+  --sidebar-accent: var(--kk-surface-raised);
+  --sidebar-accent-foreground: var(--kk-fg);
+  --sidebar-border: var(--kk-border);
+  --sidebar-ring: var(--kk-accent-text);
 }
 
 @theme inline {
+  /* Brand colors as Tailwind utilities: bg-surface, text-muted-fg, border-line, ... */
+  --color-bg: var(--kk-bg);
+  --color-surface: var(--kk-surface);
+  --color-surface-raised: var(--kk-surface-raised);
+  --color-line: var(--kk-border);
+  --color-line-strong: var(--kk-border-strong);
+  --color-violet: var(--kk-accent);
+  --color-violet-hover: var(--kk-accent-hover);
+  --color-violet-text: var(--kk-accent-text);
+  --color-on-violet: var(--kk-on-accent);
+  --color-ivory: var(--kk-fg);
+  --color-slate: var(--kk-muted);
+  --color-success: var(--kk-success);
+  --color-warning: var(--kk-warning);
+  --color-danger: var(--kk-danger);
+
+  /* shadcn/ui mappings */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Type: Space Grotesk headings, Inter body, JetBrains Mono for specs, SKUs, prices, stock */
+  --font-heading: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Radius scale: smaller radius on smaller, denser elements */
+  --radius-sm: 0.25rem; /* pills, inputs */
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem; /* cards, buttons */
+  --radius-xl: 0.75rem; /* drawers, dialogs */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.25rem;
+  --radius-4xl: 1.5rem;
+
+  /* Keycap press: a 1px lip under raised controls that disappears on press */
+  --shadow-keycap: inset 0 -1px 0 0 rgb(0 0 0 / 0.3), 0 1px 2px 0 rgb(var(--kk-shadow) / 0.25);
+  --shadow-keycap-pressed: inset 0 1px 1px 0 rgb(0 0 0 / 0.35);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply bg-background font-sans text-foreground antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply min-h-dvh bg-background text-foreground;
+    font-feature-settings: "cv11", "ss01"; /* Inter: single-storey a, open digits */
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading font-bold tracking-tight text-ivory;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Data (prices, SKUs, specs, stock) never jitters when it changes */
+  .font-mono,
+  code,
+  kbd,
+  samp {
+    font-variant-numeric: tabular-nums slashed-zero;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--kk-accent) 55%, transparent);
+    color: var(--kk-on-accent);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--kk-accent-text);
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+
+  /* One visible focus style for everything: 2px violet ring, 2px offset (>= 3:1 on bg) */
+  :focus-visible {
+    outline: 2px solid var(--kk-accent-text);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Scrollbars themed from the palette */
+  * {
+    scrollbar-color: var(--kk-border-strong) transparent;
+    scrollbar-width: thin;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* Product descriptions (Markdown rendered without raw HTML) */
+  .prose-docket {
+    color: var(--kk-muted);
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .prose-docket > * + * {
+    margin-top: 1em;
+  }
+  .prose-docket h3,
+  .prose-docket h4 {
+    margin-top: 2em;
+    font-size: 1.125rem;
+    letter-spacing: -0.01em;
+    color: var(--kk-fg);
+  }
+  .prose-docket h3 + *,
+  .prose-docket h4 + * {
+    margin-top: 0.5em;
+  }
+  .prose-docket strong {
+    color: var(--kk-fg);
+    font-weight: 600;
+  }
+  .prose-docket ul,
+  .prose-docket ol {
+    padding-left: 1.25em;
+  }
+  .prose-docket ul {
+    list-style: square;
+  }
+  .prose-docket ol {
+    list-style: decimal;
+  }
+  .prose-docket li + li {
+    margin-top: 0.4em;
+  }
+  .prose-docket li::marker {
+    color: var(--kk-accent-text);
+  }
+  .prose-docket a {
+    color: var(--kk-accent-text);
+    text-decoration: underline;
+  }
+  .prose-docket code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    color: var(--kk-fg);
+  }
+}
+
+@layer utilities {
+  /* Keycap press for primary controls (Requirement 1.4) */
+  .keycap {
+    box-shadow: var(--shadow-keycap);
+    transition:
+      transform 80ms var(--ease-out-expo),
+      box-shadow 80ms var(--ease-out-expo),
+      background-color 150ms ease;
+  }
+  .keycap:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: var(--shadow-keycap-pressed);
+  }
 }

@@ -32,6 +32,16 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
+
+# prisma client output
+/src/generated/
+
+# supabase cli state
+/supabase/.temp/
+
+# local dev uploads
+/public/uploads/
 
 # vercel
 .vercel
@@ -39,3 +49,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# seed image previews
+/.preview/
+
+# local python tooling for browser tests
+/.venv/

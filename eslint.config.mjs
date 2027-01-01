@@ -12,6 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Generated code and agent tooling
+    "src/generated/**",
+    ".kiro/**",
+    ".agents/**",
+    ".preview/**",
   ]),
 ]);
 
