@@ -212,6 +212,8 @@ Every task is ticked except checkpoint 19 (it needs the Rich Results Test) and t
 
 ## 9. Skills to use
 
+The repo is **public** since session 3. Skill, agent and Impeccable folders are git-ignored (local only); only `.kiro/specs/` and `.impeccable/surfaces/` are tracked. Older commits still contain the skill files, which are openly licensed (Apache 2.0, MIT, and CC BY 4.0 for the FLOW prompts) and hold no secrets, so history was not rewritten.
+
 - **Design:** `impeccable` (task 1.3, storefront UI, audits), plus the workspace skills `frontend-design` and `web-design-guidelines`.
 - **SEO:** `seo-technical`, `seo-schema`, `seo-ecommerce`, `seo-sitemap`, `seo-unlighthouse`.
 - **Testing and review:** `webapp-testing` (Playwright, use `.venv`) and `code-review` (final pass).

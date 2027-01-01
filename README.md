@@ -6,6 +6,8 @@ Stack: Next.js 16 (App Router, Cache Components), React 19, TypeScript, Tailwind
 
 The spec is the source of truth: `.kiro/specs/kromakeys-store/` (`requirements.md`, `design.md`, `tasks.md`). Product context is in `PRODUCT.md` and the design system is in `DESIGN.md`.
 
+AI assistant tooling (`.kiro/skills`, `.kiro/agents`, `.agents/`, Impeccable state) is kept locally and not committed. The app doesn't use it at build or run time.
+
 ## Requirements
 
 - Node.js 24 and npm 11
