@@ -44,6 +44,9 @@ cmd /c "npx prisma migrate deploy 2>&1"
 cmd /c "npx tsx scripts/db/verify.ts 2>&1"        # Phase 1 checkpoint checks (all PASS)
 cmd /c ".venv\Scripts\python tests\e2e\admin_phase2.py 2>&1"   # Phase 2 admin e2e, needs server on :3100
 cmd /c ".venv\Scripts\python tests\e2e\storefront_phase3.py 2>&1"   # Phase 3 storefront e2e (read-only)
+cmd /c ".venv\Scripts\python tests\e2e\checkout_phase4.py 2>&1"     # Phase 4 purchase flow e2e (creates, cancels and removes one order)
+cmd /c "npx tsx --conditions=react-server scripts/db/order-concurrency.ts 2>&1"   # oversell, cancel-once, sequence, rate limit
+# Scripts that import server code need --conditions=react-server, or "server-only" throws.
 cmd /c ".venv\Scripts\python scripts\design\storefront_shots.py 2>&1"   # light/dark × desktop/mobile → .impeccable/review/
 & ".kiro/skills/impeccable/scripts/impeccable.cmd" shot 'http://localhost:3100/'   # screenshots → .impeccable/shots/
 ```
@@ -87,19 +90,26 @@ Files written for Phase 2:
 - **SEO:** `src/lib/seo/{urls,metadata,jsonld}.ts`, `src/components/store/json-ld.tsx` and `breadcrumbs.tsx`. `buildMetadata` always sets OG images (falling back to `public/og-default.png`). The Organization logo is `public/logo.png`. Both are interim assets from `scripts/design/make_brand_assets.py`.
 - **Real 404s:** `src/proxy.ts` now also matches `/product/:slug` and `/category/:slug` and checks `src/server/catalog/slug-index.ts`. See trap 7.
 - **UI:** `src/app/(store)/{layout,page,error}.tsx`, `shop/`, `category/[slug]/`, `product/[slug]/`, `about/`, global `src/app/not-found.tsx`, and `src/components/store/*` (site-header, trust-strip, announcement-bar, site-footer, mobile-nav, cart-button, product-card/ProductSheet, product-docket, product-gallery, buy-ledger, stock-text, section, `catalog/*`). `src/lib/product-specs.ts` builds the spec pills, strip and table.
-- **Cart store:** `src/stores/cart.ts` (zustand persist, `skipHydration`; `CartButton` rehydrates after mount). Add to cart shows a toast and updates the count. **There is no cart drawer yet** (Requirement 6.10 and task 20).
+- **Cart store:** `src/stores/cart.ts` (zustand persist, `skipHydration`; `CartDrawer` rehydrates after mount). Since Phase 4, Add to cart opens the drawer.
 - The old token demo `src/app/page.tsx` was deleted.
+
+### Phase 4: complete (session 2)
+`tests/e2e/checkout_phase4.py` passes 14/14. It covers the drawer, checkout validation and focus, zone totals, place order, confirmation, stock deduction, tracking, admin confirm, notes, print, cancel with stock restore, the honeypot and the empty cart. `scripts/db/order-concurrency.ts` passes 8/8: 5 racing orders for the last unit give 1 sale and 4 shortages, order numbers are sequential, the status machine rejects skips and stale updates, 4 concurrent cancels restore stock once, and the rate limiter allows exactly its limit. Both clean up after themselves.
+- **Services:** `src/server/orders/place-order.ts` (design.md sequence), `status.ts` (`advanceOrder`, `cancelOrder` with the `stockRestoredAt` guard), `queries.ts`, `src/server/security/{rate-limit,client}.ts`.
+- **Actions:** `src/actions/checkout.ts` (`placeOrderAction`, `getCartLines`), `src/actions/tracking.ts`, `src/actions/admin/orders.ts`. Schemas are in `src/schemas/checkout.ts`.
+- **UI:** `src/components/store/cart-drawer.tsx` (replaces cart-button), `src/stores/{cart,cart-drawer,cart-reconcile}.ts`, `src/components/store/checkout/*`, the pages `checkout/`, `order/[token]/` and `track-order/`, the admin pages `orders/`, `orders/[id]/` and `print/orders/[id]/`.
+- **Order numbers used so far:** the tests consumed KK-2027-0001 to 0008 and then deleted those orders, so the next order will be **KK-2027-0009** (each `checkout_phase4.py` run uses one more number, and each `order-concurrency.ts` run uses three). Resetting needs `DELETE FROM kromakeys."OrderCounter" WHERE year = 2027`. That is a data change, so ask the user first.
 
 ## 5. In progress / immediate next steps
 
 1. **Checkpoint 19, not done:** the Rich Results Test needs a public URL (a tunnel or preview deploy). Ask the user before deploying or exposing anything. Everything else in 19 is covered by `storefront_phase3.py`.
-2. **Phase 4** (section 6). The header links to `/track-order`, which returns 404 until task 22 is built.
+2. **Phase 5** (section 6): sitemap and robots, security headers and CSP (allow the inline theme script), the SEO, performance and accessibility audits, the code review and the README.
 3. **Ask the owner to review the drafted copy:** the About page (`src/app/(store)/about/page.tsx`), the home and shop meta descriptions, and the 404 text. It only restates PRODUCT.md facts, but the owner hasn't approved it.
 4. Optional clean-up: `scripts/db/check-admin.ts` and `tests/e2e/probe_login.py` were diagnostics and can be deleted.
 
 ## 6. Remaining work (in tasks.md order)
 
-- **Phase 4:** the cart drawer (the store already exists; add the Sheet drawer, open it on add per 6.10, and make `CartButton` a button that opens it), the cart refresh (20.2), COD checkout, `placeOrder` service (design.md sequence: lock variants in id order, conditional decrement, a per-year `OrderCounter` upsert, snapshots, movements, rate limit by phone, honeypot), `/order/[token]`, `/track-order` (rate limited by IP), admin orders list/detail/cancel (exactly-once restore through the `stockRestoredAt` guard), and the printable invoice. Use `src/lib/order-status.ts` (status machine already written) and `src/server/sql.ts` for raw SQL.
+- **Phase 4:** done in session 2 (see section 4).
 - **Phase 5:** `sitemap.ts`, and `robots.ts` (respect `site.indexingEnabled`). Add security headers and CSP to `next.config.ts`. Then audit with the `seo-technical`, `seo-schema`, `seo-ecommerce`, `seo-sitemap` and `seo-unlighthouse` skills, check UI and accessibility with the `web-design-guidelines` skill and `impeccable audit`, run the final `code-review` skill, and write the README.
 
 ## 7. Traps already hit (read before coding)

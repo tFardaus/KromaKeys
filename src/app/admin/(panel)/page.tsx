@@ -101,7 +101,12 @@ export default async function DashboardPage() {
       <PageHeader title="Dashboard" description="Cash on delivery orders and stock at a glance." />
 
       <section aria-label="Key numbers" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="Active orders" value={String(d.activeOrders)} note="All orders except cancelled" href="/admin/orders" />
+        <Kpi
+          label="Active orders"
+          value={String(d.activeOrders)}
+          note="All orders except cancelled"
+          href="/admin/orders"
+        />
         <Kpi
           label="Pending COD orders"
           value={String(d.pendingOrders)}
@@ -109,7 +114,11 @@ export default async function DashboardPage() {
           href="/admin/orders?status=PENDING"
           tone={d.pendingOrders > 0 ? "warning" : undefined}
         />
-        <Kpi label="Collected revenue" value={formatBDT(d.collected)} note="From delivered orders" />
+        <Kpi
+          label="Collected revenue"
+          value={formatBDT(d.collected)}
+          note="From delivered orders"
+        />
         <Kpi
           label="Stock alerts"
           value={String(stockAlerts)}
@@ -131,7 +140,8 @@ export default async function DashboardPage() {
         <div className="overflow-hidden rounded-lg border border-line bg-surface">
           {d.recent.length === 0 ? (
             <p className="p-6 text-sm text-slate">
-              No orders yet. New cash on delivery orders will appear here as soon as they&apos;re placed.
+              No orders yet. New cash on delivery orders will appear here as soon as they&apos;re
+              placed.
             </p>
           ) : (
             <Table>
@@ -148,7 +158,10 @@ export default async function DashboardPage() {
                 {d.recent.map((o) => (
                   <TableRow key={o.id}>
                     <TableCell>
-                      <Link href={`/admin/orders/${o.id}`} className="font-mono text-violet-text hover:underline">
+                      <Link
+                        href={`/admin/orders/${o.id}`}
+                        className="font-mono text-violet-text hover:underline"
+                      >
                         {o.orderNumber}
                       </Link>
                     </TableCell>
@@ -157,7 +170,9 @@ export default async function DashboardPage() {
                     <TableCell>
                       <OrderStatusBadge status={o.status} />
                     </TableCell>
-                    <TableCell className="hidden text-slate md:table-cell">{formatDateTime(o.placedAt)}</TableCell>
+                    <TableCell className="hidden text-slate md:table-cell">
+                      {formatDateTime(o.placedAt)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>

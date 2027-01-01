@@ -41,7 +41,11 @@ export const storeSettingsSchema = z
   })
   .superRefine((s, ctx) => {
     if (s.announcementEnabled && !s.announcementText) {
-      ctx.addIssue({ code: "custom", path: ["announcementText"], message: "Write the announcement, or turn the bar off." });
+      ctx.addIssue({
+        code: "custom",
+        path: ["announcementText"],
+        message: "Write the announcement, or turn the bar off.",
+      });
     }
   });
 
@@ -60,7 +64,12 @@ export const deliveryZonesSchema = z
     const seen = new Set<string>();
     zones.forEach((z, i) => {
       const key = z.name.toLowerCase();
-      if (seen.has(key)) ctx.addIssue({ code: "custom", path: [i, "name"], message: "Two zones can't share a name." });
+      if (seen.has(key))
+        ctx.addIssue({
+          code: "custom",
+          path: [i, "name"],
+          message: "Two zones can't share a name.",
+        });
       seen.add(key);
     });
   });

@@ -29,7 +29,9 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
             KromaKeys <span className="font-sans text-sm font-normal text-slate">Admin</span>
           </Link>
         </header>
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
       </div>
     </div>
   );

@@ -31,7 +31,12 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   if (!p) notFound();
 
   const accessory = p.type === "ACCESSORY" ? parseSpecs("ACCESSORY", p.specs) : null;
-  const specs = p.type === "SWITCH" ? parseSpecs("SWITCH", p.specs) : p.type === "KEYCAP" ? parseSpecs("KEYCAP", p.specs) : {};
+  const specs =
+    p.type === "SWITCH"
+      ? parseSpecs("SWITCH", p.specs)
+      : p.type === "KEYCAP"
+        ? parseSpecs("KEYCAP", p.specs)
+        : {};
 
   const initial: EditorValues = {
     name: p.name,

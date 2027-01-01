@@ -14,7 +14,14 @@ import { zodFieldErrors } from "@/lib/action-result";
 import { formatBDT } from "@/lib/money";
 import { deliveryZonesSchema, storeSettingsSchema } from "@/schemas/settings";
 
-type Zone = { id?: string; uid: string; name: string; fee: string; estimate: string; isActive: boolean };
+type Zone = {
+  id?: string;
+  uid: string;
+  name: string;
+  fee: string;
+  estimate: string;
+  isActive: boolean;
+};
 
 function focusFirst(errors: Record<string, string>) {
   const first = Object.keys(errors)[0];
@@ -27,7 +34,8 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, start] = useTransition();
 
-  const update = (i: number, patch: Partial<Zone>) => setZones((z) => z.map((x, j) => (j === i ? { ...x, ...patch } : x)));
+  const update = (i: number, patch: Partial<Zone>) =>
+    setZones((z) => z.map((x, j) => (j === i ? { ...x, ...patch } : x)));
   const move = (from: number, to: number) =>
     setZones((z) => {
       const next = [...z];
@@ -39,10 +47,18 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    const payload = zones.map(({ id, name, fee, estimate, isActive }) => ({ id, name, fee, estimate, isActive }));
+    const payload = zones.map(({ id, name, fee, estimate, isActive }) => ({
+      id,
+      name,
+      fee,
+      estimate,
+      isActive,
+    }));
     const parsed = deliveryZonesSchema.safeParse(payload);
     if (!parsed.success) {
-      const fe = Object.fromEntries(Object.entries(zodFieldErrors(parsed.error)).map(([k, v]) => [`zones.${k}`, v]));
+      const fe = Object.fromEntries(
+        Object.entries(zodFieldErrors(parsed.error)).map(([k, v]) => [`zones.${k}`, v]),
+      );
       setErrors(fe);
       focusFirst(fe);
       return;
@@ -62,7 +78,11 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-5 rounded-lg border border-line bg-surface p-5">
+    <form
+      onSubmit={submit}
+      noValidate
+      className="grid gap-5 rounded-lg border border-line bg-surface p-5"
+    >
       <div>
         <h2 className="text-lg">Delivery zones</h2>
         <p className="text-sm text-slate">
@@ -70,17 +90,29 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
         </p>
       </div>
       {activeCount === 0 && (
-        <p className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning" role="status">
-          No zone is active, so checkout is closed. Customers will see that ordering is temporarily unavailable.
+        <p
+          className="rounded-md border border-warning/30 bg-warning/10 p-3 text-sm text-warning"
+          role="status"
+        >
+          No zone is active, so checkout is closed. Customers will see that ordering is temporarily
+          unavailable.
         </p>
       )}
       <ol className="grid gap-3">
         {zones.map((z, i) => {
           const base = `zones.${i}`;
           return (
-            <li key={z.uid} className="grid items-end gap-3 rounded-md border border-line p-3 md:grid-cols-[2fr_1fr_1.5fr_auto_auto]">
+            <li
+              key={z.uid}
+              className="grid items-end gap-3 rounded-md border border-line p-3 md:grid-cols-[2fr_1fr_1.5fr_auto_auto]"
+            >
               <Field id={`${base}.name`} label="Zone" required error={errors[`${base}.name`]}>
-                <Input {...fieldAria(`${base}.name`, errors[`${base}.name`])} value={z.name} maxLength={60} onChange={(e) => update(i, { name: e.target.value })} />
+                <Input
+                  {...fieldAria(`${base}.name`, errors[`${base}.name`])}
+                  value={z.name}
+                  maxLength={60}
+                  onChange={(e) => update(i, { name: e.target.value })}
+                />
               </Field>
               <Field id={`${base}.fee`} label="Fee (৳)" required error={errors[`${base}.fee`]}>
                 <Input
@@ -91,7 +123,11 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
                   onChange={(e) => update(i, { fee: e.target.value.replace(/[^\d]/g, "") })}
                 />
               </Field>
-              <Field id={`${base}.estimate`} label="Delivery time" error={errors[`${base}.estimate`]}>
+              <Field
+                id={`${base}.estimate`}
+                label="Delivery time"
+                error={errors[`${base}.estimate`]}
+              >
                 <Input
                   {...fieldAria(`${base}.estimate`, errors[`${base}.estimate`])}
                   value={z.estimate}
@@ -101,13 +137,24 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
                 />
               </Field>
               <div className="flex h-9 items-center gap-2">
-                <Switch id={`${base}.isActive`} checked={z.isActive} onCheckedChange={(v) => update(i, { isActive: v })} />
+                <Switch
+                  id={`${base}.isActive`}
+                  checked={z.isActive}
+                  onCheckedChange={(v) => update(i, { isActive: v })}
+                />
                 <label htmlFor={`${base}.isActive`} className="text-sm">
                   Active
                 </label>
               </div>
               <div className="flex">
-                <Button type="button" variant="ghost" size="icon-sm" aria-label={`Move ${z.name || "zone"} up`} disabled={i === 0} onClick={() => move(i, i - 1)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={`Move ${z.name || "zone"} up`}
+                  disabled={i === 0}
+                  onClick={() => move(i, i - 1)}
+                >
                   <ArrowUp />
                 </Button>
                 <Button
@@ -129,7 +176,18 @@ export function DeliveryZonesForm({ initial }: { initial: Zone[] }) {
         <Button
           type="button"
           variant="outline"
-          onClick={() => setZones((z) => [...z, { uid: Math.random().toString(36).slice(2), name: "", fee: "", estimate: "", isActive: true }])}
+          onClick={() =>
+            setZones((z) => [
+              ...z,
+              {
+                uid: Math.random().toString(36).slice(2),
+                name: "",
+                fee: "",
+                estimate: "",
+                isActive: true,
+              },
+            ])
+          }
         >
           <Plus aria-hidden />
           Add zone
@@ -194,7 +252,11 @@ export function StoreSettingsForm({ initial }: { initial: Settings }) {
     });
   }
 
-  const text = (key: keyof Settings, label: string, opts: { hint?: string; max: number; placeholder?: string; mode?: "email" | "tel" | "url" }) => (
+  const text = (
+    key: keyof Settings,
+    label: string,
+    opts: { hint?: string; max: number; placeholder?: string; mode?: "email" | "tel" | "url" },
+  ) => (
     <Field id={key} label={label} error={errors[key]} hint={opts.hint}>
       <Input
         {...fieldAria(key, errors[key], !!opts.hint)}
@@ -214,7 +276,9 @@ export function StoreSettingsForm({ initial }: { initial: Settings }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-lg">Announcement bar</h2>
-            <p className="text-sm text-slate">A single line above the header on every storefront page.</p>
+            <p className="text-sm text-slate">
+              A single line above the header on every storefront page.
+            </p>
           </div>
           <Switch
             id="announcementEnabled"
@@ -242,11 +306,22 @@ export function StoreSettingsForm({ initial }: { initial: Settings }) {
       <section className="grid gap-5 rounded-lg border border-line bg-surface p-5 md:grid-cols-2">
         <div className="md:col-span-2">
           <h2 className="text-lg">Contact details</h2>
-          <p className="text-sm text-slate">Shown in the footer, on invoices and in search engine data.</p>
+          <p className="text-sm text-slate">
+            Shown in the footer, on invoices and in search engine data.
+          </p>
         </div>
         {text("contactPhone", "Phone", { max: 30, placeholder: "01XXXXXXXXX", mode: "tel" })}
-        {text("contactEmail", "Email", { max: 254, placeholder: "hello@kromakeys.com", mode: "email" })}
-        <Field id="contactAddress" label="Address" error={errors.contactAddress} className="md:col-span-2">
+        {text("contactEmail", "Email", {
+          max: 254,
+          placeholder: "hello@kromakeys.com",
+          mode: "email",
+        })}
+        <Field
+          id="contactAddress"
+          label="Address"
+          error={errors.contactAddress}
+          className="md:col-span-2"
+        >
           <Textarea
             {...fieldAria("contactAddress", errors.contactAddress)}
             value={values.contactAddress}
@@ -255,18 +330,41 @@ export function StoreSettingsForm({ initial }: { initial: Settings }) {
             onChange={(e) => set({ contactAddress: e.target.value })}
           />
         </Field>
-        {text("facebookUrl", "Facebook page", { max: 300, placeholder: "https://facebook.com/kromakeys", mode: "url" })}
-        {text("instagramUrl", "Instagram", { max: 300, placeholder: "https://instagram.com/kromakeys", mode: "url" })}
-        {text("youtubeUrl", "YouTube", { max: 300, placeholder: "https://youtube.com/@kromakeys", mode: "url" })}
-        {text("discordUrl", "Discord invite", { max: 300, placeholder: "https://discord.gg/…", mode: "url" })}
+        {text("facebookUrl", "Facebook page", {
+          max: 300,
+          placeholder: "https://facebook.com/kromakeys",
+          mode: "url",
+        })}
+        {text("instagramUrl", "Instagram", {
+          max: 300,
+          placeholder: "https://instagram.com/kromakeys",
+          mode: "url",
+        })}
+        {text("youtubeUrl", "YouTube", {
+          max: 300,
+          placeholder: "https://youtube.com/@kromakeys",
+          mode: "url",
+        })}
+        {text("discordUrl", "Discord invite", {
+          max: 300,
+          placeholder: "https://discord.gg/…",
+          mode: "url",
+        })}
       </section>
 
       <section className="grid gap-5 rounded-lg border border-line bg-surface p-5">
         <div>
           <h2 className="text-lg">Inventory</h2>
-          <p className="text-sm text-slate">Variants at or below this number show a low stock warning.</p>
+          <p className="text-sm text-slate">
+            Variants at or below this number show a low stock warning.
+          </p>
         </div>
-        <Field id="lowStockThreshold" label="Low stock threshold" error={errors.lowStockThreshold} className="max-w-48">
+        <Field
+          id="lowStockThreshold"
+          label="Low stock threshold"
+          error={errors.lowStockThreshold}
+          className="max-w-48"
+        >
           <Input
             {...fieldAria("lowStockThreshold", errors.lowStockThreshold)}
             value={values.lowStockThreshold}

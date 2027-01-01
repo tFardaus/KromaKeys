@@ -54,11 +54,17 @@ export function VariantsTab({
             onChange={(e) => set({ variantLabel: e.target.value })}
           />
         </Field>
-        <Field id="variantAxis" label="Variants differ by" hint="Used in search engine structured data.">
+        <Field
+          id="variantAxis"
+          label="Variants differ by"
+          hint="Used in search engine structured data."
+        >
           <select
             {...fieldAria("variantAxis", undefined, true)}
             value={values.variantAxis ?? ""}
-            onChange={(e) => set({ variantAxis: (e.target.value || null) as EditorValues["variantAxis"] })}
+            onChange={(e) =>
+              set({ variantAxis: (e.target.value || null) as EditorValues["variantAxis"] })
+            }
             className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
           >
             {AXES.map((a) => (
@@ -88,7 +94,14 @@ export function VariantsTab({
                   {!v.isActive && <span className="ml-2 text-slate">(inactive)</span>}
                 </p>
                 <div className="flex items-center gap-1">
-                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Move up" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Move up"
+                    disabled={i === 0}
+                    onClick={() => move(i, i - 1)}
+                  >
                     <ArrowUp />
                   </Button>
                   <Button
@@ -106,8 +119,14 @@ export function VariantsTab({
                     variant="ghost"
                     size="sm"
                     className="text-danger"
-                    onClick={() => set((prev) => ({ variants: prev.variants.filter((_, j) => j !== i) }))}
-                    title={v.orderCount > 0 ? "This variant is in past orders. Saving will deactivate it instead." : undefined}
+                    onClick={() =>
+                      set((prev) => ({ variants: prev.variants.filter((_, j) => j !== i) }))
+                    }
+                    title={
+                      v.orderCount > 0
+                        ? "This variant is in past orders. Saving will deactivate it instead."
+                        : undefined
+                    }
                   >
                     <Trash2 aria-hidden />
                     {v.orderCount > 0 ? "Remove (will deactivate)" : "Remove"}
@@ -116,7 +135,13 @@ export function VariantsTab({
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <Field id={`${base}.name`} label="Name" required error={e("name")} className="lg:col-span-2">
+                <Field
+                  id={`${base}.name`}
+                  label="Name"
+                  required
+                  error={e("name")}
+                  className="lg:col-span-2"
+                >
                   <Input
                     {...fieldAria(`${base}.name`, e("name"))}
                     value={v.name}
@@ -125,7 +150,13 @@ export function VariantsTab({
                     onChange={(ev) => update(i, { name: ev.target.value })}
                   />
                 </Field>
-                <Field id={`${base}.sku`} label="SKU" required error={e("sku")} className="lg:col-span-3">
+                <Field
+                  id={`${base}.sku`}
+                  label="SKU"
+                  required
+                  error={e("sku")}
+                  className="lg:col-span-3"
+                >
                   <Input
                     {...fieldAria(`${base}.sku`, e("sku"))}
                     value={v.sku}
@@ -144,20 +175,30 @@ export function VariantsTab({
                     onChange={(ev) => update(i, { price: ev.target.value.replace(/[^\d]/g, "") })}
                   />
                 </Field>
-                <Field id={`${base}.compareAtPrice`} label="Compare-at (৳)" error={e("compareAtPrice")} hint="Optional">
+                <Field
+                  id={`${base}.compareAtPrice`}
+                  label="Compare-at (৳)"
+                  error={e("compareAtPrice")}
+                  hint="Optional"
+                >
                   <Input
                     {...fieldAria(`${base}.compareAtPrice`, e("compareAtPrice"), true)}
                     value={v.compareAtPrice}
                     inputMode="numeric"
                     className="font-mono"
-                    onChange={(ev) => update(i, { compareAtPrice: ev.target.value.replace(/[^\d]/g, "") })}
+                    onChange={(ev) =>
+                      update(i, { compareAtPrice: ev.target.value.replace(/[^\d]/g, "") })
+                    }
                   />
                 </Field>
                 {v.id ? (
                   <div className="grid gap-1.5">
                     <p className="text-sm font-medium">Stock</p>
                     <p className="flex h-9 items-center font-mono">{v.stock}</p>
-                    <Link href={`/admin/inventory?q=${encodeURIComponent(v.sku)}`} className="text-xs text-violet-text hover:underline">
+                    <Link
+                      href={`/admin/inventory?q=${encodeURIComponent(v.sku)}`}
+                      className="text-xs text-violet-text hover:underline"
+                    >
                       Adjust in Inventory
                     </Link>
                   </div>
@@ -173,7 +214,11 @@ export function VariantsTab({
                   </Field>
                 )}
                 <div className="flex items-center gap-3 lg:col-span-2">
-                  <Switch id={`${base}.isActive`} checked={v.isActive} onCheckedChange={(c) => update(i, { isActive: c })} />
+                  <Switch
+                    id={`${base}.isActive`}
+                    checked={v.isActive}
+                    onCheckedChange={(c) => update(i, { isActive: c })}
+                  />
                   <label htmlFor={`${base}.isActive`} className="text-sm">
                     Available to buy
                   </label>
@@ -193,7 +238,16 @@ export function VariantsTab({
           set((prev) => ({
             variants: [
               ...prev.variants,
-              { uid: uid(), name: "", sku: "", price: "", compareAtPrice: "", stock: "0", isActive: true, orderCount: 0 },
+              {
+                uid: uid(),
+                name: "",
+                sku: "",
+                price: "",
+                compareAtPrice: "",
+                stock: "0",
+                isActive: true,
+                orderCount: 0,
+              },
             ],
           }))
         }

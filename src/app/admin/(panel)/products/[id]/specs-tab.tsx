@@ -30,12 +30,20 @@ export function SpecsTab({
 
       {values.type === "SWITCH" && (
         <>
-          <Field id="switchType" label="Switch type" required error={errors.switchType} hint="Used by the catalog filters.">
+          <Field
+            id="switchType"
+            label="Switch type"
+            required
+            error={errors.switchType}
+            hint="Used by the catalog filters."
+          >
             <select
               {...fieldAria("switchType", errors.switchType, true)}
               value={values.switchType ?? ""}
               className={`${selectCls} sm:max-w-xs`}
-              onChange={(e) => set({ switchType: (e.target.value || null) as EditorValues["switchType"] })}
+              onChange={(e) =>
+                set({ switchType: (e.target.value || null) as EditorValues["switchType"] })
+              }
             >
               <option value="">Choose…</option>
               <option value="LINEAR">Linear</option>
@@ -43,19 +51,32 @@ export function SpecsTab({
               <option value="CLICKY">Clicky</option>
             </select>
           </Field>
-          <SpecGrid fields={SWITCH_SPEC_FIELDS} values={values.specFields} errors={errors} onChange={setSpec} />
+          <SpecGrid
+            fields={SWITCH_SPEC_FIELDS}
+            values={values.specFields}
+            errors={errors}
+            onChange={setSpec}
+          />
         </>
       )}
 
       {values.type === "KEYCAP" && (
         <>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field id="keycapProfile" label="Profile" required error={errors.keycapProfile} hint="Used by the catalog filters.">
+            <Field
+              id="keycapProfile"
+              label="Profile"
+              required
+              error={errors.keycapProfile}
+              hint="Used by the catalog filters."
+            >
               <select
                 {...fieldAria("keycapProfile", errors.keycapProfile, true)}
                 value={values.keycapProfile ?? ""}
                 className={selectCls}
-                onChange={(e) => set({ keycapProfile: (e.target.value || null) as EditorValues["keycapProfile"] })}
+                onChange={(e) =>
+                  set({ keycapProfile: (e.target.value || null) as EditorValues["keycapProfile"] })
+                }
               >
                 <option value="">Choose…</option>
                 <option value="CHERRY">Cherry</option>
@@ -64,12 +85,22 @@ export function SpecsTab({
                 <option value="OEM">OEM</option>
               </select>
             </Field>
-            <Field id="keycapMaterial" label="Material" required error={errors.keycapMaterial} hint="Used by the catalog filters.">
+            <Field
+              id="keycapMaterial"
+              label="Material"
+              required
+              error={errors.keycapMaterial}
+              hint="Used by the catalog filters."
+            >
               <select
                 {...fieldAria("keycapMaterial", errors.keycapMaterial, true)}
                 value={values.keycapMaterial ?? ""}
                 className={selectCls}
-                onChange={(e) => set({ keycapMaterial: (e.target.value || null) as EditorValues["keycapMaterial"] })}
+                onChange={(e) =>
+                  set({
+                    keycapMaterial: (e.target.value || null) as EditorValues["keycapMaterial"],
+                  })
+                }
               >
                 <option value="">Choose…</option>
                 <option value="PBT">PBT</option>
@@ -77,7 +108,12 @@ export function SpecsTab({
               </select>
             </Field>
           </div>
-          <SpecGrid fields={KEYCAP_SPEC_FIELDS} values={values.specFields} errors={errors} onChange={setSpec} />
+          <SpecGrid
+            fields={KEYCAP_SPEC_FIELDS}
+            values={values.specFields}
+            errors={errors}
+            onChange={setSpec}
+          />
         </>
       )}
 
@@ -85,7 +121,11 @@ export function SpecsTab({
         <div className="grid gap-3">
           {values.customSpecs.map((c, i) => (
             <div key={c.uid} className="grid items-end gap-3 sm:grid-cols-[1fr_2fr_auto]">
-              <Field id={`specs.custom.${i}.label`} label="Label" error={errors[`specs.custom.${i}.label`]}>
+              <Field
+                id={`specs.custom.${i}.label`}
+                label="Label"
+                error={errors[`specs.custom.${i}.label`]}
+              >
                 <Input
                   {...fieldAria(`specs.custom.${i}.label`, errors[`specs.custom.${i}.label`])}
                   value={c.label}
@@ -93,12 +133,18 @@ export function SpecsTab({
                   placeholder="Material"
                   onChange={(e) =>
                     set((prev) => ({
-                      customSpecs: prev.customSpecs.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)),
+                      customSpecs: prev.customSpecs.map((x, j) =>
+                        j === i ? { ...x, label: e.target.value } : x,
+                      ),
                     }))
                   }
                 />
               </Field>
-              <Field id={`specs.custom.${i}.value`} label="Value" error={errors[`specs.custom.${i}.value`]}>
+              <Field
+                id={`specs.custom.${i}.value`}
+                label="Value"
+                error={errors[`specs.custom.${i}.value`]}
+              >
                 <Input
                   {...fieldAria(`specs.custom.${i}.value`, errors[`specs.custom.${i}.value`])}
                   value={c.value}
@@ -106,7 +152,9 @@ export function SpecsTab({
                   placeholder="CNC aluminium"
                   onChange={(e) =>
                     set((prev) => ({
-                      customSpecs: prev.customSpecs.map((x, j) => (j === i ? { ...x, value: e.target.value } : x)),
+                      customSpecs: prev.customSpecs.map((x, j) =>
+                        j === i ? { ...x, value: e.target.value } : x,
+                      ),
                     }))
                   }
                 />
@@ -116,7 +164,9 @@ export function SpecsTab({
                 variant="ghost"
                 size="icon"
                 aria-label={`Remove spec ${i + 1}`}
-                onClick={() => set((prev) => ({ customSpecs: prev.customSpecs.filter((_, j) => j !== i) }))}
+                onClick={() =>
+                  set((prev) => ({ customSpecs: prev.customSpecs.filter((_, j) => j !== i) }))
+                }
               >
                 <Trash2 />
               </Button>
@@ -127,7 +177,11 @@ export function SpecsTab({
             variant="outline"
             className="justify-self-start"
             disabled={values.customSpecs.length >= 20}
-            onClick={() => set((prev) => ({ customSpecs: [...prev.customSpecs, { uid: uid(), label: "", value: "" }] }))}
+            onClick={() =>
+              set((prev) => ({
+                customSpecs: [...prev.customSpecs, { uid: uid(), label: "", value: "" }],
+              }))
+            }
           >
             <Plus aria-hidden />
             Add spec
@@ -158,7 +212,12 @@ function SpecGrid({
         if (f.kind === "pins" || f.kind === "boolean") {
           return (
             <Field key={f.key} id={id} label={f.label} error={error}>
-              <select {...fieldAria(id, error)} value={value} className={selectCls} onChange={(e) => onChange(f.key, e.target.value)}>
+              <select
+                {...fieldAria(id, error)}
+                value={value}
+                className={selectCls}
+                onChange={(e) => onChange(f.key, e.target.value)}
+              >
                 <option value="">Not specified</option>
                 {f.kind === "pins" ? (
                   <>
@@ -176,7 +235,12 @@ function SpecGrid({
           );
         }
         return (
-          <Field key={f.key} id={id} label={f.unit ? `${f.label} (${f.unit})` : f.label} error={error}>
+          <Field
+            key={f.key}
+            id={id}
+            label={f.unit ? `${f.label} (${f.unit})` : f.label}
+            error={error}
+          >
             <Input
               {...fieldAria(id, error)}
               value={value}
@@ -184,7 +248,12 @@ function SpecGrid({
               inputMode={f.kind === "number" ? "decimal" : undefined}
               className={f.kind === "number" ? "font-mono" : undefined}
               maxLength={f.kind === "text" ? 60 : 10}
-              onChange={(e) => onChange(f.key, f.kind === "number" ? e.target.value.replace(/[^\d.]/g, "") : e.target.value)}
+              onChange={(e) =>
+                onChange(
+                  f.key,
+                  f.kind === "number" ? e.target.value.replace(/[^\d.]/g, "") : e.target.value,
+                )
+              }
             />
           </Field>
         );

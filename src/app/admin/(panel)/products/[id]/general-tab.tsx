@@ -23,7 +23,12 @@ export function GeneralTab({
     <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <section className="grid content-start gap-5 rounded-lg border border-line bg-surface p-5">
         <Field id="name" label="Name" required error={errors.name}>
-          <Input {...fieldAria("name", errors.name)} value={values.name} maxLength={120} onChange={(e) => set({ name: e.target.value })} />
+          <Input
+            {...fieldAria("name", errors.name)}
+            value={values.name}
+            maxLength={120}
+            onChange={(e) => set({ name: e.target.value })}
+          />
         </Field>
         <Field
           id="shortDescription"
@@ -60,7 +65,12 @@ export function GeneralTab({
 
       <div className="grid content-start gap-6">
         <section className="grid gap-5 rounded-lg border border-line bg-surface p-5">
-          <Field id="status" label="Status" error={errors.status} hint="Only active products appear on the storefront.">
+          <Field
+            id="status"
+            label="Status"
+            error={errors.status}
+            hint="Only active products appear on the storefront."
+          >
             <select
               {...fieldAria("status", errors.status, true)}
               value={values.status}
@@ -72,7 +82,12 @@ export function GeneralTab({
               <option value="ARCHIVED">Archived</option>
             </select>
           </Field>
-          <Field id="type" label="Product type" error={errors.type} hint="Changing the type clears specs that don't apply.">
+          <Field
+            id="type"
+            label="Product type"
+            error={errors.type}
+            hint="Changing the type clears specs that don't apply."
+          >
             <select
               {...fieldAria("type", errors.type, true)}
               value={values.type}
@@ -98,8 +113,19 @@ export function GeneralTab({
               ))}
             </select>
           </Field>
-          <Field id="brand" label="Brand" required error={errors.brand} hint="The manufacturer, or KromaKeys for house products.">
-            <Input {...fieldAria("brand", errors.brand, true)} value={values.brand} maxLength={60} onChange={(e) => set({ brand: e.target.value })} />
+          <Field
+            id="brand"
+            label="Brand"
+            required
+            error={errors.brand}
+            hint="The manufacturer, or KromaKeys for house products."
+          >
+            <Input
+              {...fieldAria("brand", errors.brand, true)}
+              value={values.brand}
+              maxLength={60}
+              onChange={(e) => set({ brand: e.target.value })}
+            />
           </Field>
         </section>
 

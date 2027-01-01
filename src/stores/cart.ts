@@ -76,3 +76,14 @@ export const useCart = create<CartState>()(
 );
 
 export const cartCount = (lines: CartLine[]) => lines.reduce((n, l) => n + l.quantity, 0);
+export const cartSubtotal = (lines: CartLine[]) =>
+  lines.reduce((n, l) => n + l.price * l.quantity, 0);
+
+/** Drawer state (not persisted). `notes` lists what the last server refresh changed. */
+export const useCartDrawer = create<{ open: boolean; notes: string[]; refreshing: boolean }>(
+  () => ({
+    open: false,
+    notes: [],
+    refreshing: false,
+  }),
+);

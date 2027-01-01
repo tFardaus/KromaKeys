@@ -198,59 +198,59 @@ Tasks marked `*` are optional (tests). Each task ends with the requirements it s
 
 ## Phase 4: Cart, COD checkout, order tracking, order management
 
-- [ ] 20. Cart
-  - [ ] 20.1 Cart store and drawer
+- [x] 20. Cart
+  - [x] 20.1 Cart store and drawer
     - zustand store persisted to `localStorage` (variantId, quantity, display snapshot), merge on duplicate add
     - CartDrawer (Sheet): items, quantity controls, remove, live subtotal, empty state, focus trap and return, opens after add
     - Cart count bump animation with Motion (`LazyMotion`), reduced-motion aware
     - _Requirements: 7.1–7.4, 7.6, 7.7, 6.10, 1.6_
-  - [ ] 20.2 Cart refresh
+  - [x] 20.2 Cart refresh
     - `getCartLines(variantIds)` Server Action returning current price, Stock, active state; reconcile on drawer open and checkout load and tell the Customer what changed
     - _Requirements: 7.5_
 
-- [ ] 21. COD checkout
-  - [ ] 21.1 Checkout page and form
+- [x] 21. COD checkout
+  - [x] 21.1 Checkout page and form
     - Server page loads active zones; client form with `useActionState`, inline errors, focus first invalid field, zone-driven summary, COD only, honeypot, pending state, empty-cart and no-zone states, `noindex`
     - _Requirements: 8.1–8.7, 8.10, 8.11, 19.5, 21.9_
-  - [ ] 21.2 placeOrder service and action
+  - [x] 21.2 placeOrder service and action
     - Server-side zod validation and phone normalization; rate limit by phone; honeypot silent reject
     - Transaction as in design.md: lock variants in id order, conditional decrement, shortage and availability errors, per-year counter, snapshots, first status event, Stock Movements
     - Revalidate ordered product tags; redirect to `/order/<token>`
     - _Requirements: 8.8, 8.9, 9.1–9.9, 26.2, 26.3, 26.5, 26.6_
-  - [ ]* 21.3 Integration test: concurrent orders never oversell; rejected orders change no Stock; Order Numbers are sequential
+  - [x]* 21.3 Integration test: concurrent orders never oversell; rejected orders change no Stock; Order Numbers are sequential
     - _Requirements: 9.3, 9.5, 9.7_
 
-- [ ] 22. Order confirmation
+- [x] 22. Order confirmation
   - `/order/[token]`: dynamic, `noindex`, Order Number, items, shipping fee, total payable on delivery, shipping details, link to tracking; clears the cart once on mount
   - _Requirements: 10.1–10.4_
 
-- [ ] 23. Order tracking
+- [x] 23. Order tracking
   - `/track-order` server page with a client form; `trackOrder` Server Action normalizes inputs, rate limits by IP (10 / 10 min), returns the same generic message on any mismatch, never cached
   - OrderTimeline with step times; cancelled state
   - _Requirements: 11.1–11.7_
 
-- [ ] 24. Admin order management
-  - [ ] 24.1 Orders list
+- [x] 24. Admin order management
+  - [x] 24.1 Orders list
     - Status filter tabs, search by Order Number or partial phone, 25 per page, newest first
     - _Requirements: 18.1, 18.2_
-  - [ ] 24.2 Order detail
+  - [x] 24.2 Order detail
     - Customer, address, note, items, amounts, status timeline; next-step action using `canTransition` with conditional update; internal notes
     - _Requirements: 18.3, 18.4, 18.5, 18.10_
-  - [ ] 24.3 Cancel with stock restore
+  - [x] 24.3 Cancel with stock restore
     - Confirm dialog; `cancelOrder` transaction with the exactly-once guard; flag items whose Variant was deleted; revalidate product tags
     - _Requirements: 18.6–18.9_
-  - [ ]* 24.4 Integration test: concurrent cancels restore Stock once; status machine rejects invalid transitions
+  - [x]* 24.4 Integration test: concurrent cancels restore Stock once; status machine rejects invalid transitions
     - _Requirements: 18.4, 18.7_
-  - [ ] 24.5 Packing slip and invoice
+  - [x] 24.5 Packing slip and invoice
     - `/admin/print/orders/[id]`: A4 print styles, store details, line items with SKUs, total payable on delivery, print button
     - _Requirements: 18.11_
 
-- [ ] 25. Admin dashboard
+- [x] 25. Admin dashboard
   - KPI cards (Active Orders, Pending, Collected Revenue, Low/Out of Stock count linking to filtered Inventory), recent orders table
   - _Requirements: 13.2, 13.3, 13.4_
 
-- [ ] 26. Checkpoint: full purchase flow works end to end; cancelling restores Stock; tracking shows the timeline; two browsers ordering the last unit result in one success and one clear error.
-  - [ ]* 26.1 Playwright E2E suite (via the `webapp-testing` skill): browse → filter → PDP → cart → checkout → confirmation → track; admin login → confirm → cancel
+- [x] 26. Checkpoint: full purchase flow works end to end; cancelling restores Stock; tracking shows the timeline; two browsers ordering the last unit result in one success and one clear error.
+  - [x]* 26.1 Playwright E2E suite (via the `webapp-testing` skill): browse → filter → PDP → cart → checkout → confirmation → track; admin login → confirm → cancel
     - _Requirements: 4, 6, 7, 8, 10, 11, 18_
 
 ## Phase 5: SEO, performance, and quality audit

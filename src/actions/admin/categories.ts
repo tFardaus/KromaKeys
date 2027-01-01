@@ -29,7 +29,8 @@ export async function saveCategory(
   input: unknown,
 ): Promise<ActionResult<{ id: string }>> {
   await requireAdmin();
-  if (categoryId !== null && !idSchema.safeParse(categoryId).success) return fail("Category not found.");
+  if (categoryId !== null && !idSchema.safeParse(categoryId).success)
+    return fail("Category not found.");
 
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);

@@ -3,11 +3,12 @@
 import { Minus, Plus } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useId, useState } from "react";
-import { toast } from "sonner";
+
 import { formatBDT } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import type { VariantData } from "@/server/catalog/queries";
 import { MAX_LINE_QUANTITY, useCart } from "@/stores/cart";
+import { openCartDrawer } from "@/stores/cart-drawer";
 import { stockLabel } from "./stock-text";
 
 export type LedgerProduct = {
@@ -76,7 +77,7 @@ export function BuyLedger({
       },
       qty,
     );
-    toast.success(`Added to cart: ${product.name}, ${selected.name} × ${qty}`);
+    openCartDrawer();
   }
 
   const renderRow = (v: VariantData) => {

@@ -8,7 +8,9 @@ export type LoginState = { error?: string; email?: string };
 /** Only same-site admin paths are allowed as post-login destinations (open-redirect guard). */
 function safeNext(value: FormDataEntryValue | null): string {
   const next = typeof value === "string" ? value : "";
-  return /^\/admin(\/[^\s]*)?$/.test(next) && !next.startsWith("//") && !next.startsWith("/admin/login")
+  return /^\/admin(\/[^\s]*)?$/.test(next) &&
+    !next.startsWith("//") &&
+    !next.startsWith("/admin/login")
     ? next
     : "/admin";
 }

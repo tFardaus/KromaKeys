@@ -250,6 +250,18 @@
   }
 }
 
+@keyframes kk-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 @layer components {
   /* Product descriptions (Markdown rendered without raw HTML) */
   .prose-docket {

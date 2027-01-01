@@ -25,7 +25,11 @@ export const imageInputSchema = z.object({
   key: z.string().min(1).max(300),
   width: z.number().int().positive(),
   height: z.number().int().positive(),
-  alt: z.string().trim().min(1, "Add alt text describing this image.").max(200, "Keep alt text under 200 characters."),
+  alt: z
+    .string()
+    .trim()
+    .min(1, "Add alt text describing this image.")
+    .max(200, "Keep alt text under 200 characters."),
 });
 
 export const variantInputSchema = z.object({
@@ -42,7 +46,11 @@ export const variantInputSchema = z.object({
     .transform((v) => (v === "" || v == null ? null : v))
     .pipe(z.number().int("Use a whole number of taka.").positive().max(10_000_000).nullable()),
   /** Only applied when the variant is new. Existing stock changes go through Inventory. */
-  stock: z.coerce.number().int("Stock must be a whole number.").min(0, "Stock can't be negative.").max(100_000),
+  stock: z.coerce
+    .number()
+    .int("Stock must be a whole number.")
+    .min(0, "Stock can't be negative.")
+    .max(100_000),
   isActive: z.boolean(),
 });
 
@@ -77,15 +85,21 @@ export const productSchema = z
       ctx.addIssue({ code: "custom", path: ["switchType"], message: "Pick a switch type." });
     }
     if (p.type === "KEYCAP") {
-      if (!p.keycapProfile) ctx.addIssue({ code: "custom", path: ["keycapProfile"], message: "Pick a profile." });
-      if (!p.keycapMaterial) ctx.addIssue({ code: "custom", path: ["keycapMaterial"], message: "Pick a material." });
+      if (!p.keycapProfile)
+        ctx.addIssue({ code: "custom", path: ["keycapProfile"], message: "Pick a profile." });
+      if (!p.keycapMaterial)
+        ctx.addIssue({ code: "custom", path: ["keycapMaterial"], message: "Pick a material." });
     }
 
     // Specs per type
     const specs = specsSchemaFor(p.type).safeParse(p.specs ?? {});
     if (!specs.success) {
       for (const issue of specs.error.issues) {
-        ctx.addIssue({ code: "custom", path: ["specs", ...issue.path.map(String)], message: issue.message });
+        ctx.addIssue({
+          code: "custom",
+          path: ["specs", ...issue.path.map(String)],
+          message: issue.message,
+        });
       }
     }
 
@@ -94,7 +108,11 @@ export const productSchema = z
     p.variants.forEach((v, i) => {
       const prev = seen.get(v.sku);
       if (prev !== undefined) {
-        ctx.addIssue({ code: "custom", path: ["variants", i, "sku"], message: `Same SKU as variant ${prev + 1}.` });
+        ctx.addIssue({
+          code: "custom",
+          path: ["variants", i, "sku"],
+          message: `Same SKU as variant ${prev + 1}.`,
+        });
       } else seen.set(v.sku, i);
       if (v.compareAtPrice !== null && v.compareAtPrice <= v.price) {
         ctx.addIssue({
@@ -108,10 +126,18 @@ export const productSchema = z
     // Publishing rules (Requirement 15.10)
     if (p.status === "ACTIVE") {
       if (p.images.length === 0) {
-        ctx.addIssue({ code: "custom", path: ["images"], message: "Add at least one image before making this product active." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["images"],
+          message: "Add at least one image before making this product active.",
+        });
       }
       if (!p.variants.some((v) => v.isActive)) {
-        ctx.addIssue({ code: "custom", path: ["variants"], message: "Keep at least one variant active before making this product active." });
+        ctx.addIssue({
+          code: "custom",
+          path: ["variants"],
+          message: "Keep at least one variant active before making this product active.",
+        });
       }
     }
   });

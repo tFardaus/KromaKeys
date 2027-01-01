@@ -30,7 +30,10 @@ export async function adjustStockAction(input: unknown): Promise<ActionResult<{ 
     variantId,
     adminId: admin.id,
     note,
-    change: mode === "set" ? { kind: "set", value } : { kind: "delta", value: mode === "add" ? value : -value },
+    change:
+      mode === "set"
+        ? { kind: "set", value }
+        : { kind: "delta", value: mode === "add" ? value : -value },
   });
 
   if (!res.ok) {
@@ -80,7 +83,10 @@ export async function getStockMovements(variantId: string): Promise<ActionResult
   });
   const orderIds = rows.flatMap((r) => (r.orderId ? [r.orderId] : []));
   const orders = orderIds.length
-    ? await db.order.findMany({ where: { id: { in: orderIds } }, select: { id: true, orderNumber: true } })
+    ? await db.order.findMany({
+        where: { id: { in: orderIds } },
+        select: { id: true, orderNumber: true },
+      })
     : [];
   const numbers = new Map(orders.map((o) => [o.id, o.orderNumber]));
 

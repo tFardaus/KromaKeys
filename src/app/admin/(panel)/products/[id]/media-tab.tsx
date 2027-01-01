@@ -43,7 +43,8 @@ export function MediaTab({
   async function uploadFiles(files: File[]) {
     setUploadErrors([]);
     const batch = files.slice(0, Math.max(0, room));
-    if (files.length > batch.length) setUploadErrors([`Only ${MAX_IMAGES} images per product. Some files were skipped.`]);
+    if (files.length > batch.length)
+      setUploadErrors([`Only ${MAX_IMAGES} images per product. Some files were skipped.`]);
     const jobs = batch.map((f) => ({ uid: uid(), name: f.name, progress: 0, file: f }));
     setPending((p) => [...p, ...jobs.map((j) => ({ uid: j.uid, name: j.name, progress: 0 }))]);
 
@@ -53,17 +54,24 @@ export function MediaTab({
           const img = await uploadImage(job.file, {
             scope: "products",
             ownerId: productId,
-            onProgress: (progress) => setPending((p) => p.map((x) => (x.uid === job.uid ? { ...x, progress } : x))),
+            onProgress: (progress) =>
+              setPending((p) => p.map((x) => (x.uid === job.uid ? { ...x, progress } : x))),
           });
           return { ok: true as const, img, uid: job.uid };
         } catch (e) {
-          return { ok: false as const, error: e instanceof Error ? e.message : "Upload failed.", uid: job.uid };
+          return {
+            ok: false as const,
+            error: e instanceof Error ? e.message : "Upload failed.",
+            uid: job.uid,
+          };
         } finally {
           setPending((p) => p.filter((x) => x.uid !== job.uid));
         }
       }),
     );
-    const added: EditorImage[] = results.flatMap((r) => (r.ok ? [{ ...r.img, alt: "", uid: r.uid }] : []));
+    const added: EditorImage[] = results.flatMap((r) =>
+      r.ok ? [{ ...r.img, alt: "", uid: r.uid }] : [],
+    );
     const failed = results.flatMap((r) => (r.ok ? [] : [r.error]));
     // Functional update: the user may have edited alt text while uploads ran.
     if (added.length) set((prev) => ({ images: [...prev.images, ...added] }));
@@ -76,7 +84,8 @@ export function MediaTab({
         <div>
           <h2 className="text-base">Images</h2>
           <p className="text-sm text-slate">
-            Square photos look best. The first image is the main one. Drag to reorder, or use the arrows.
+            Square photos look best. The first image is the main one. Drag to reorder, or use the
+            arrows.
           </p>
         </div>
         <input
@@ -93,7 +102,12 @@ export function MediaTab({
             if (files.length) void uploadFiles(files);
           }}
         />
-        <Button type="button" variant="outline" disabled={room <= 0} onClick={() => input.current?.click()}>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={room <= 0}
+          onClick={() => input.current?.click()}
+        >
           <ImagePlus aria-hidden />
           Upload images
         </Button>
@@ -138,22 +152,44 @@ export function MediaTab({
               )}
             >
               <div className="relative aspect-square overflow-hidden rounded-md">
-                <Image src={img.url} alt="" fill sizes="(min-width:1280px) 20vw, (min-width:640px) 40vw, 90vw" className="object-cover" />
+                <Image
+                  src={img.url}
+                  alt=""
+                  fill
+                  sizes="(min-width:1280px) 20vw, (min-width:640px) 40vw, 90vw"
+                  className="object-cover"
+                />
                 {i === 0 && (
-                  <span className="absolute top-2 left-2 rounded-sm bg-violet px-2 py-0.5 text-xs text-on-violet">Main image</span>
+                  <span className="absolute top-2 left-2 rounded-sm bg-violet px-2 py-0.5 text-xs text-on-violet">
+                    Main image
+                  </span>
                 )}
               </div>
-              <Field id={`images.${i}.alt`} label="Alt text" required error={errors[`images.${i}.alt`]}>
+              <Field
+                id={`images.${i}.alt`}
+                label="Alt text"
+                required
+                error={errors[`images.${i}.alt`]}
+              >
                 <Input
                   {...fieldAria(`images.${i}.alt`, errors[`images.${i}.alt`])}
                   value={img.alt}
                   maxLength={200}
                   placeholder={`${values.name || "Product"}, front view`}
-                  onChange={(e) => update(images.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))}
+                  onChange={(e) =>
+                    update(images.map((x, j) => (j === i ? { ...x, alt: e.target.value } : x)))
+                  }
                 />
               </Field>
               <div className="flex flex-wrap items-center gap-1">
-                <Button type="button" variant="ghost" size="icon-sm" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, i - 1)}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Move earlier"
+                  disabled={i === 0}
+                  onClick={() => move(i, i - 1)}
+                >
                   <ArrowLeft />
                 </Button>
                 <Button
@@ -184,7 +220,10 @@ export function MediaTab({
             </li>
           ))}
           {pending.map((p) => (
-            <li key={p.uid} className="grid aspect-square place-items-center rounded-lg border border-dashed border-line-strong bg-bg p-3 text-sm text-slate">
+            <li
+              key={p.uid}
+              className="grid aspect-square place-items-center rounded-lg border border-dashed border-line-strong bg-bg p-3 text-sm text-slate"
+            >
               <span className="inline-flex items-center gap-2">
                 <Loader2 className="size-4 animate-spin" aria-hidden />
                 <span className="max-w-40 truncate">{p.name}</span>
@@ -195,7 +234,8 @@ export function MediaTab({
         </ol>
       )}
       <p className="text-xs text-slate">
-        Removed images are deleted from storage when you save. Images are converted to WebP and location data is stripped.
+        Removed images are deleted from storage when you save. Images are converted to WebP and
+        location data is stripped.
       </p>
     </section>
   );

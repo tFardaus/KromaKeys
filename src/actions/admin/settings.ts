@@ -32,7 +32,9 @@ export async function saveDeliveryZones(input: unknown): Promise<ActionResult> {
     const res = invalid(parsed.error);
     // Prefix paths so the form can map them: "zones.0.name"
     if (!res.ok && res.fieldErrors) {
-      res.fieldErrors = Object.fromEntries(Object.entries(res.fieldErrors).map(([k, v]) => [`zones.${k}`, v]));
+      res.fieldErrors = Object.fromEntries(
+        Object.entries(res.fieldErrors).map(([k, v]) => [`zones.${k}`, v]),
+      );
     }
     return res;
   }
@@ -48,15 +50,26 @@ export async function saveDeliveryZones(input: unknown): Promise<ActionResult> {
 
   try {
     await db.$transaction(async (tx) => {
-      if (omitted.length) await tx.deliveryZone.updateMany({ where: { id: { in: omitted } }, data: { isActive: false } });
+      if (omitted.length)
+        await tx.deliveryZone.updateMany({
+          where: { id: { in: omitted } },
+          data: { isActive: false },
+        });
       for (const [sortOrder, z] of parsed.data.entries()) {
-        const data = { name: z.name, fee: z.fee, estimate: z.estimate, isActive: z.isActive, sortOrder };
+        const data = {
+          name: z.name,
+          fee: z.fee,
+          estimate: z.estimate,
+          isActive: z.isActive,
+          sortOrder,
+        };
         if (z.id) await tx.deliveryZone.update({ where: { id: z.id }, data });
         else await tx.deliveryZone.create({ data });
       }
     });
   } catch (err) {
-    if (uniqueViolation(err)) return fail("A deactivated zone already uses one of these names. Reuse it instead.");
+    if (uniqueViolation(err))
+      return fail("A deactivated zone already uses one of these names. Reuse it instead.");
     throw err;
   }
 

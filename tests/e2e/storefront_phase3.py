@@ -170,12 +170,16 @@ with sync_playwright() as p:
     def add_to_cart():
         page.goto(BASE + HERO)
         page.get_by_role("button", name=re.compile("Add Base Kit to cart")).click()
-        expect(page.get_by_text(re.compile("Added to cart"))).to_be_visible()
-        expect(page.get_by_text(re.compile(r"^Cart, 1 item$"))).to_have_count(1)
+        drawer = page.get_by_role("dialog", name=re.compile("Your cart"))
+        expect(drawer).to_be_visible()
+        expect(drawer.get_by_role("link", name="Midnight Chroma PBT Keycap Set")).to_be_visible()
+        page.keyboard.press("Escape")
+        expect(drawer).to_have_count(0)
+        expect(page.get_by_role("button", name="Open cart, 1 item")).to_be_focused()
         page.reload()
-        expect(page.get_by_text(re.compile(r"^Cart, 1 item$"))).to_have_count(1)
+        expect(page.get_by_role("button", name="Open cart, 1 item")).to_be_visible()
 
-    check("Add to cart updates the header count and survives reload", add_to_cart)
+    check("Add to cart opens the drawer; Escape returns focus to the cart button; count persists", add_to_cart)
 
     def filters_with_js():
         page.goto(BASE + "/shop")

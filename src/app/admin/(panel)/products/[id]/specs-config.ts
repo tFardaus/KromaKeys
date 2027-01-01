@@ -9,10 +9,38 @@ export type SpecField = {
 };
 
 export const SWITCH_SPEC_FIELDS: SpecField[] = [
-  { key: "actuationForceG", label: "Actuation force", kind: "number", unit: "g", step: "0.5", placeholder: "45" },
-  { key: "bottomOutForceG", label: "Bottom-out force", kind: "number", unit: "g", step: "0.5", placeholder: "55" },
-  { key: "preTravelMm", label: "Pre-travel", kind: "number", unit: "mm", step: "0.05", placeholder: "2.0" },
-  { key: "totalTravelMm", label: "Total travel", kind: "number", unit: "mm", step: "0.05", placeholder: "3.8" },
+  {
+    key: "actuationForceG",
+    label: "Actuation force",
+    kind: "number",
+    unit: "g",
+    step: "0.5",
+    placeholder: "45",
+  },
+  {
+    key: "bottomOutForceG",
+    label: "Bottom-out force",
+    kind: "number",
+    unit: "g",
+    step: "0.5",
+    placeholder: "55",
+  },
+  {
+    key: "preTravelMm",
+    label: "Pre-travel",
+    kind: "number",
+    unit: "mm",
+    step: "0.05",
+    placeholder: "2.0",
+  },
+  {
+    key: "totalTravelMm",
+    label: "Total travel",
+    kind: "number",
+    unit: "mm",
+    step: "0.05",
+    placeholder: "3.8",
+  },
   { key: "stem", label: "Stem material", kind: "text", placeholder: "POM" },
   { key: "topHousing", label: "Top housing", kind: "text", placeholder: "PC" },
   { key: "bottomHousing", label: "Bottom housing", kind: "text", placeholder: "Nylon" },
@@ -24,7 +52,14 @@ export const SWITCH_SPEC_FIELDS: SpecField[] = [
 export const KEYCAP_SPEC_FIELDS: SpecField[] = [
   { key: "legendType", label: "Legend type", kind: "text", placeholder: "Dye-sublimated" },
   { key: "keyCount", label: "Key count", kind: "number", step: "1", placeholder: "143" },
-  { key: "thicknessMm", label: "Thickness", kind: "number", unit: "mm", step: "0.05", placeholder: "1.5" },
+  {
+    key: "thicknessMm",
+    label: "Thickness",
+    kind: "number",
+    unit: "mm",
+    step: "0.05",
+    placeholder: "1.5",
+  },
   { key: "layoutSupport", label: "Layout support", kind: "text", placeholder: "ANSI, ISO" },
 ];
 
@@ -59,7 +94,8 @@ export function specsToFields(specs: Record<string, unknown>): Record<string, st
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(specs ?? {})) {
     if (k === "custom") continue;
-    if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") out[k] = String(v);
+    if (typeof v === "number" || typeof v === "string" || typeof v === "boolean")
+      out[k] = String(v);
   }
   return out;
 }

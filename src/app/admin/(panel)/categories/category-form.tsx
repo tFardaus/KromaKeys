@@ -95,7 +95,10 @@ export function CategoryForm({
               value={values.name}
               maxLength={60}
               onChange={(e) =>
-                set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })
+                set({
+                  name: e.target.value,
+                  ...(slugTouched ? {} : { slug: slugify(e.target.value) }),
+                })
               }
             />
           </Field>
@@ -117,7 +120,12 @@ export function CategoryForm({
               }}
             />
           </Field>
-          <Field id="description" label="Description" error={errors.description} hint="Shown at the top of the category page.">
+          <Field
+            id="description"
+            label="Description"
+            error={errors.description}
+            hint="Shown at the top of the category page."
+          >
             <Textarea
               {...fieldAria("description", errors.description, true)}
               value={values.description}
@@ -152,9 +160,18 @@ export function CategoryForm({
               </label>
               <p className="text-xs text-slate">Hidden categories return a 404 page.</p>
             </div>
-            <Switch id="isActive" checked={values.isActive} onCheckedChange={(v) => set({ isActive: v })} />
+            <Switch
+              id="isActive"
+              checked={values.isActive}
+              onCheckedChange={(v) => set({ isActive: v })}
+            />
           </div>
-          <Field id="sortOrder" label="Sort order" error={errors.sortOrder} hint="Lower numbers appear first in navigation.">
+          <Field
+            id="sortOrder"
+            label="Sort order"
+            error={errors.sortOrder}
+            hint="Lower numbers appear first in navigation."
+          >
             <Input
               {...fieldAria("sortOrder", errors.sortOrder, true)}
               type="number"

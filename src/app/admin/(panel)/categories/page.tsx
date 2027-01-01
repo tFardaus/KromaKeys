@@ -3,7 +3,14 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 
@@ -39,7 +46,9 @@ export default async function CategoriesPage() {
       />
       <div className="overflow-hidden rounded-lg border border-line bg-surface">
         {categories.length === 0 ? (
-          <p className="p-6 text-sm text-slate">No categories yet. Create one to start adding products.</p>
+          <p className="p-6 text-sm text-slate">
+            No categories yet. Create one to start adding products.
+          </p>
         ) : (
           <Table>
             <TableHeader>
@@ -55,7 +64,10 @@ export default async function CategoriesPage() {
               {categories.map((c) => (
                 <TableRow key={c.id}>
                   <TableCell>
-                    <Link href={`/admin/categories/${c.id}`} className="font-medium text-ivory hover:underline">
+                    <Link
+                      href={`/admin/categories/${c.id}`}
+                      className="font-medium text-ivory hover:underline"
+                    >
                       {c.name}
                     </Link>
                   </TableCell>

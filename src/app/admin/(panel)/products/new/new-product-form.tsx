@@ -43,7 +43,12 @@ export function NewProductForm({ categories }: { categories: { id: string; name:
       }}
     >
       <Field id="name" label="Product name" required error={errors.name}>
-        <Input {...fieldAria("name", errors.name)} value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
+        <Input
+          {...fieldAria("name", errors.name)}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={120}
+        />
       </Field>
 
       <fieldset className="grid gap-2">

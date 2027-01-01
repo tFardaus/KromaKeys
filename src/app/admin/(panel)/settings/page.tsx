@@ -15,7 +15,10 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <PageHeader title="Settings" description="Delivery fees, the announcement bar and how customers reach you." />
+      <PageHeader
+        title="Settings"
+        description="Delivery fees, the announcement bar and how customers reach you."
+      />
       <div className="grid gap-8">
         <DeliveryZonesForm
           initial={zones.map((z) => ({

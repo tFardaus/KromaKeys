@@ -6,7 +6,14 @@ import { PageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/dates";
@@ -77,11 +84,20 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       <form method="get" className="mb-4 flex flex-wrap items-end gap-2" role="search">
         <label className="grid flex-1 gap-1 text-sm sm:max-w-xs">
           <span className="text-slate">Search name or SKU</span>
-          <Input name="q" defaultValue={q} placeholder="e.g. Cream Yellow or AKK-V3" className="h-9" />
+          <Input
+            name="q"
+            defaultValue={q}
+            placeholder="e.g. Cream Yellow or AKK-V3"
+            className="h-9"
+          />
         </label>
         <label className="grid gap-1 text-sm">
           <span className="text-slate">Status</span>
-          <select name="status" defaultValue={status ?? ""} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+          <select
+            name="status"
+            defaultValue={status ?? ""}
+            className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          >
             <option value="">All</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -92,7 +108,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
         </label>
         <label className="grid gap-1 text-sm">
           <span className="text-slate">Category</span>
-          <select name="category" defaultValue={categoryId ?? ""} className="h-9 rounded-md border border-input bg-transparent px-2 text-sm">
+          <select
+            name="category"
+            defaultValue={categoryId ?? ""}
+            className="h-9 rounded-md border border-input bg-transparent px-2 text-sm"
+          >
             <option value="">All</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
@@ -109,7 +129,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
       <div className="overflow-hidden rounded-lg border border-line bg-surface">
         {products.length === 0 ? (
           <p className="p-6 text-sm text-slate">
-            {q || status || categoryId ? "No products match these filters." : "No products yet. Create your first product."}
+            {q || status || categoryId
+              ? "No products match these filters."
+              : "No products yet. Create your first product."}
           </p>
         ) : (
           <Table>
@@ -145,30 +167,50 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
                           className="size-10 rounded-md border border-line object-cover"
                         />
                       ) : (
-                        <div className="size-10 rounded-md border border-dashed border-line-strong" aria-hidden />
+                        <div
+                          className="size-10 rounded-md border border-dashed border-line-strong"
+                          aria-hidden
+                        />
                       )}
                     </TableCell>
                     <TableCell>
-                      <Link href={`/admin/products/${p.id}`} className="font-medium text-ivory hover:underline">
+                      <Link
+                        href={`/admin/products/${p.id}`}
+                        className="font-medium text-ivory hover:underline"
+                      >
                         {p.name}
                       </Link>
                     </TableCell>
-                    <TableCell className="hidden text-slate md:table-cell">{p.category.name}</TableCell>
+                    <TableCell className="hidden text-slate md:table-cell">
+                      {p.category.name}
+                    </TableCell>
                     <TableCell>
                       <span
                         className={cn(
                           "text-sm",
-                          p.status === "ACTIVE" ? "text-success" : p.status === "DRAFT" ? "text-warning" : "text-slate",
+                          p.status === "ACTIVE"
+                            ? "text-success"
+                            : p.status === "DRAFT"
+                              ? "text-warning"
+                              : "text-slate",
                         )}
                       >
                         {STATUS_LABEL[p.status]}
                       </span>
                     </TableCell>
                     <TableCell className="text-right font-mono whitespace-nowrap">
-                      {min === null ? "—" : min === max ? formatBDT(min) : `${formatBDT(min)}–${formatBDT(max!)}`}
+                      {min === null
+                        ? "—"
+                        : min === max
+                          ? formatBDT(min)
+                          : `${formatBDT(min)}–${formatBDT(max!)}`}
                     </TableCell>
-                    <TableCell className={cn("text-right font-mono", stock === 0 && "text-danger")}>{stock}</TableCell>
-                    <TableCell className="hidden text-slate lg:table-cell">{formatDate(p.updatedAt)}</TableCell>
+                    <TableCell className={cn("text-right font-mono", stock === 0 && "text-danger")}>
+                      {stock}
+                    </TableCell>
+                    <TableCell className="hidden text-slate lg:table-cell">
+                      {formatDate(p.updatedAt)}
+                    </TableCell>
                   </TableRow>
                 );
               })}
@@ -176,7 +218,13 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/p
           </Table>
         )}
       </div>
-      <Pagination page={page} pageSize={PAGE_SIZE} total={total} basePath="/admin/products" params={sp} />
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={total}
+        basePath="/admin/products"
+        params={sp}
+      />
     </>
   );
 }

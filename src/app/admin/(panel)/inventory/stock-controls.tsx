@@ -9,7 +9,14 @@ import { adjustStockAction, getStockMovements, type MovementRow } from "@/action
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
 type Mode = "add" | "remove" | "set";
@@ -20,7 +27,15 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 /** Inline stock editor (Requirement 17.2). */
-export function StockAdjuster({ variantId, label, stock }: { variantId: string; label: string; stock: number }) {
+export function StockAdjuster({
+  variantId,
+  label,
+  stock,
+}: {
+  variantId: string;
+  label: string;
+  stock: number;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("add");
@@ -62,7 +77,11 @@ export function StockAdjuster({ variantId, label, stock }: { variantId: string; 
           <p className="text-sm font-medium">
             Adjust stock <span className="font-mono text-slate">(now {stock})</span>
           </p>
-          <div role="radiogroup" aria-label="Adjustment type" className="grid grid-cols-3 gap-1 rounded-md border border-line p-1">
+          <div
+            role="radiogroup"
+            aria-label="Adjustment type"
+            className="grid grid-cols-3 gap-1 rounded-md border border-line p-1"
+          >
             {MODES.map((m) => (
               <button
                 key={m.value}
@@ -94,7 +113,12 @@ export function StockAdjuster({ variantId, label, stock }: { variantId: string; 
             <span>
               Reason <span className="text-slate">(optional)</span>
             </span>
-            <Input value={note} maxLength={200} placeholder="Restock from supplier" onChange={(e) => setNote(e.target.value)} />
+            <Input
+              value={note}
+              maxLength={200}
+              placeholder="Restock from supplier"
+              onChange={(e) => setNote(e.target.value)}
+            />
           </label>
           <p className={cn("text-sm", preview < 0 ? "text-danger" : "text-slate")}>
             New stock: <span className="font-mono">{value ? preview : "—"}</span>
@@ -131,7 +155,15 @@ const when = new Intl.DateTimeFormat("en-GB", {
 });
 
 /** Stock Movement history for one variant (Requirement 17.6). */
-export function MovementHistory({ variantId, label, sku }: { variantId: string; label: string; sku: string }) {
+export function MovementHistory({
+  variantId,
+  label,
+  sku,
+}: {
+  variantId: string;
+  label: string;
+  sku: string;
+}) {
   const [rows, setRows] = useState<MovementRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -164,14 +196,21 @@ export function MovementHistory({ variantId, label, sku }: { variantId: string; 
               <Loader2 className="size-4 animate-spin" aria-hidden /> Loading…
             </p>
           )}
-          {rows && rows.length === 0 && <p className="text-sm text-slate">No stock changes recorded yet.</p>}
+          {rows && rows.length === 0 && (
+            <p className="text-sm text-slate">No stock changes recorded yet.</p>
+          )}
           {rows && rows.length > 0 && (
             <ol className="grid gap-2">
               {rows.map((r) => (
                 <li key={r.id} className="rounded-md border border-line p-3 text-sm">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="text-ivory">{REASON_LABEL[r.reason]}</span>
-                    <span className={cn("font-mono", r.delta > 0 ? "text-success" : r.delta < 0 ? "text-danger" : "text-slate")}>
+                    <span
+                      className={cn(
+                        "font-mono",
+                        r.delta > 0 ? "text-success" : r.delta < 0 ? "text-danger" : "text-slate",
+                      )}
+                    >
                       {r.delta > 0 ? `+${r.delta}` : r.delta} → {r.stockAfter}
                     </span>
                   </div>
@@ -181,7 +220,10 @@ export function MovementHistory({ variantId, label, sku }: { variantId: string; 
                     {r.orderId && r.orderNumber && (
                       <>
                         {" · "}
-                        <Link href={`/admin/orders/${r.orderId}`} className="font-mono text-violet-text hover:underline">
+                        <Link
+                          href={`/admin/orders/${r.orderId}`}
+                          className="font-mono text-violet-text hover:underline"
+                        >
                           {r.orderNumber}
                         </Link>
                       </>

@@ -8,10 +8,7 @@ import { env } from "@/lib/env";
  * so nothing user-controlled reaches Prisma.raw.
  */
 type Table =
-  | "ProductVariant"
-  | "Order"
-  | "OrderCounter"
-  | "RateLimitBucket";
+  "ProductVariant" | "Product" | "Category" | "Order" | "OrderCounter" | "RateLimitBucket";
 
 export function table(name: Table): Prisma.Sql {
   return Prisma.raw(`"${env.DB_SCHEMA}"."${name}"`);

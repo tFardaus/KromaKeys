@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getNavCategories } from "@/server/catalog/queries";
-import { CartButton } from "./cart-button";
+import { CartDrawer } from "./cart-drawer";
 import { MobileNav } from "./mobile-nav";
 import { ThemeToggle } from "./theme-toggle";
 
@@ -33,7 +33,7 @@ export async function SiteHeader() {
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
-          <CartButton />
+          <CartDrawer />
         </div>
       </div>
     </header>

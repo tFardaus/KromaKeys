@@ -154,6 +154,7 @@ Rendering modes:
 
 Implementation notes (session 2):
 - Product and category pages read `params` inside `<Suspense>` (the page component itself is not async). Slugs from `generateStaticParams` are prerendered in full; records published after the build render on demand behind a skeleton and are then cached. Awaiting `params` at the top of the page made those requests fail with a prerender error.
+- Phase 4 (session 2): the cart count bump is a CSS keyframe (`kk-bump`), not Motion, so no animation library ships at all (Requirement 24.4). The order-per-phone limit counts real orders in the last 60 minutes instead of a rate-limit bucket, which matches Requirement 26.5 exactly; tracking uses the `RateLimitBucket` table keyed by a keyed hash of the IP. `/order/[token]` calls `connection()` so it is never stored as a static or ISR render.
 - With Cache Components the static shell starts the response with `200`, so `notFound()` inside the page can only produce a soft 404 (noindex). `src/proxy.ts` therefore checks `/product/<slug>` and `/category/<slug>` against `src/server/catalog/slug-index.ts` (in-memory set, 60 s TTL, a miss is re-checked in the database) and rewrites unknown slugs to the 404 page with a real `404` status.
 
 ## Components and Interfaces

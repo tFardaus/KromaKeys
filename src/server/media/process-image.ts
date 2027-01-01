@@ -40,9 +40,19 @@ export async function processUpload(input: Buffer) {
   // sharp drops EXIF/XMP/IPTC unless .keepMetadata() is called.
   const { data, info } = await sharp(input, { failOn: "error" })
     .rotate()
-    .resize({ width: MAX_DIMENSION, height: MAX_DIMENSION, fit: "inside", withoutEnlargement: true })
+    .resize({
+      width: MAX_DIMENSION,
+      height: MAX_DIMENSION,
+      fit: "inside",
+      withoutEnlargement: true,
+    })
     .webp({ quality: 86 })
     .toBuffer({ resolveWithObject: true });
 
-  return { buffer: data, width: info.width, height: info.height, contentType: "image/webp" as const };
+  return {
+    buffer: data,
+    width: info.width,
+    height: info.height,
+    contentType: "image/webp" as const,
+  };
 }

@@ -5,7 +5,14 @@ import { Pagination } from "@/components/admin/pagination";
 import { StockBadge } from "@/components/store/stock-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -30,7 +37,10 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const status = FILTERS.find((f) => f.value && f.value === sp.status)?.value ?? "";
   const page = Math.max(1, Math.min(1000, Number(sp.page) || 1));
 
-  const settings = await db.storeSettings.findUnique({ where: { id: 1 }, select: { lowStockThreshold: true } });
+  const settings = await db.storeSettings.findUnique({
+    where: { id: 1 },
+    select: { lowStockThreshold: true },
+  });
   const threshold = settings?.lowStockThreshold ?? 5;
 
   const stockFilter: Prisma.ProductVariantWhereInput =
@@ -57,7 +67,9 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
   const [variants, total] = await Promise.all([
     db.productVariant.findMany({
       where,
-      orderBy: status ? [{ stock: "asc" }, { sku: "asc" }] : [{ product: { name: "asc" } }, { position: "asc" }],
+      orderBy: status
+        ? [{ stock: "asc" }, { sku: "asc" }]
+        : [{ product: { name: "asc" } }, { position: "asc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
       select: {
@@ -94,7 +106,9 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "h-9 rounded-md border px-3 text-sm leading-9",
-                  active ? "border-violet-text/50 bg-violet/15 text-ivory" : "border-line text-slate hover:text-ivory",
+                  active
+                    ? "border-violet-text/50 bg-violet/15 text-ivory"
+                    : "border-line text-slate hover:text-ivory",
                 )}
               >
                 {f.label}
@@ -107,7 +121,13 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
           <label className="sr-only" htmlFor="q">
             Search product or SKU
           </label>
-          <Input id="q" name="q" defaultValue={q} placeholder="Search product or SKU" className="h-9 w-56" />
+          <Input
+            id="q"
+            name="q"
+            defaultValue={q}
+            placeholder="Search product or SKU"
+            className="h-9 w-56"
+          />
           <Button type="submit" variant="outline" className="h-9">
             Search
           </Button>
@@ -117,7 +137,9 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
       <div className="overflow-x-auto rounded-lg border border-line bg-surface">
         {variants.length === 0 ? (
           <p className="p-6 text-sm text-slate">
-            {status ? "Nothing needs attention. Every active variant is above the low stock threshold." : "No variants match."}
+            {status
+              ? "Nothing needs attention. Every active variant is above the low stock threshold."
+              : "No variants match."}
           </p>
         ) : (
           <Table>
@@ -137,7 +159,10 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
               {variants.map((v) => (
                 <TableRow key={v.id} className={cn(!v.isActive && "opacity-60")}>
                   <TableCell>
-                    <Link href={`/admin/products/${v.product.id}`} className="text-ivory hover:underline">
+                    <Link
+                      href={`/admin/products/${v.product.id}`}
+                      className="text-ivory hover:underline"
+                    >
                       {v.product.name}
                     </Link>
                     {v.product.status !== "ACTIVE" && (
@@ -157,8 +182,16 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <StockAdjuster variantId={v.id} label={`${v.product.name}, ${v.name}`} stock={v.stock} />
-                      <MovementHistory variantId={v.id} label={`${v.product.name}, ${v.name}`} sku={v.sku} />
+                      <StockAdjuster
+                        variantId={v.id}
+                        label={`${v.product.name}, ${v.name}`}
+                        stock={v.stock}
+                      />
+                      <MovementHistory
+                        variantId={v.id}
+                        label={`${v.product.name}, ${v.name}`}
+                        sku={v.sku}
+                      />
                     </div>
                   </TableCell>
                 </TableRow>
@@ -167,7 +200,13 @@ export default async function InventoryPage({ searchParams }: PageProps<"/admin/
           </Table>
         )}
       </div>
-      <Pagination page={page} pageSize={PAGE_SIZE} total={total} basePath="/admin/inventory" params={sp} />
+      <Pagination
+        page={page}
+        pageSize={PAGE_SIZE}
+        total={total}
+        basePath="/admin/inventory"
+        params={sp}
+      />
     </>
   );
 }
