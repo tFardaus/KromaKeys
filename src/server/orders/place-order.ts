@@ -13,6 +13,8 @@ export type PlaceOrderInput = {
   deliveryZoneId: string;
   customerNote?: string;
   items: { variantId: string; quantity: number }[];
+  /** Reject when this phone already has this many orders in the last hour (Requirement 26.5). */
+  maxOrdersPerPhonePerHour?: number;
 };
 
 export type Shortage = { variantId: string; name: string; requested: number; available: number };
@@ -21,7 +23,7 @@ export type PlaceOrderResult =
   | { ok: true; orderNumber: string; confirmationToken: string; productIds: string[] }
   | { ok: false; reason: "OUT_OF_STOCK"; shortages: Shortage[] }
   | { ok: false; reason: "UNAVAILABLE"; items: { variantId: string; name: string }[] }
-  | { ok: false; reason: "ZONE_INACTIVE" | "EMPTY_CART" };
+  | { ok: false; reason: "ZONE_INACTIVE" | "EMPTY_CART" | "PHONE_LIMIT" };
 
 /** Order Number: KK-<Dhaka year>-<sequence, at least 4 digits> (Requirement 9.7). */
 export const formatOrderNumber = (year: number, seq: number) =>
@@ -72,6 +74,19 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   try {
     return await db.$transaction(
       async (tx) => {
+        if (input.maxOrdersPerPhonePerHour !== undefined) {
+          // Serialise orders from the same phone so the count below can't be raced.
+          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${"order-phone:" + input.customerPhone}))`;
+          const recent = await tx.order.count({
+            where: {
+              customerPhone: input.customerPhone,
+              placedAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
+            },
+          });
+          if (recent >= input.maxOrdersPerPhonePerHour) {
+            throw new Rollback({ ok: false, reason: "PHONE_LIMIT" });
+          }
+        }
         const ids = items.map((i) => i.variantId);
         const rows = await tx.$queryRaw<LockedRow[]>`
           SELECT v."id", v."name", v."sku", v."price", v."stock", v."isActive",

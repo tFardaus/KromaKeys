@@ -188,7 +188,7 @@ with sync_playwright() as p:
         shop.fill("#customerPhone", "01900000000")
         shop.fill("#shippingAddress", "House 1, Road 1, Somewhere, Dhaka")
         shop.get_by_label(re.compile("Inside Dhaka")).check()
-        shop.evaluate("document.querySelector('input[name=company]').value = 'Acme'")
+        shop.evaluate("document.querySelector('input[name=contact_pref]').value = 'Acme'")
         shop.get_by_role("button", name="Place order").click()
         expect(shop.get_by_text("we’ve received your request")).to_be_visible()
         admin.goto(f"{BASE}/admin/orders?q=01900000000")

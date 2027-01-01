@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, X } from "lucide-react";
+import { notFound } from "next/navigation";
 import { formatBDT } from "@/lib/money";
 import { KEYCAP_MATERIAL_LABEL, KEYCAP_PROFILE_LABEL, SWITCH_TYPE_LABEL } from "@/lib/spec-labels";
 import {
@@ -129,6 +130,8 @@ export async function CatalogView({
     getSettings(),
     allowCategory ? getNavCategories() : Promise.resolve(undefined),
   ]);
+  // A page past the last one isn't a real page (Requirement 4.9): no indexable empty result.
+  if (q.page > 1 && q.page > result.pageCount) notFound();
   const categoryName = categories?.find((c) => c.slug === q.categorySlug)?.name;
   const chips = chipsFor(path, q, categoryName);
   const active = activeFilterCount(q);

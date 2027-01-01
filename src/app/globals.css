@@ -177,6 +177,7 @@
   }
 
   html {
+    scroll-padding-top: 6rem; /* keeps focused elements clear of the sticky header (WCAG 2.4.11) */
     @apply bg-background font-sans text-foreground antialiased;
     text-rendering: optimizeLegibility;
     -webkit-tap-highlight-color: transparent;

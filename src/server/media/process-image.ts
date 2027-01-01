@@ -4,6 +4,7 @@ import sharp, { type Metadata } from "sharp";
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024; // Requirement 16.1
 const ACCEPTED_FORMATS = new Set(["jpeg", "png", "webp", "heif"]); // heif covers AVIF
 const MAX_DIMENSION = 2400;
+const MAX_INPUT_PIXELS = 40_000_000; // stops small files that decompress to huge bitmaps
 
 export class ImageRejected extends Error {
   constructor(
@@ -26,7 +27,7 @@ export async function processUpload(input: Buffer) {
 
   let meta: Metadata;
   try {
-    meta = await sharp(input, { failOn: "error" }).metadata();
+    meta = await sharp(input, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS }).metadata();
   } catch {
     throw new ImageRejected("This file isn't a readable image. Use JPEG, PNG, WebP or AVIF.", 415);
   }
@@ -38,7 +39,7 @@ export async function processUpload(input: Buffer) {
   }
 
   // sharp drops EXIF/XMP/IPTC unless .keepMetadata() is called.
-  const { data, info } = await sharp(input, { failOn: "error" })
+  const { data, info } = await sharp(input, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS })
     .rotate()
     .resize({
       width: MAX_DIMENSION,

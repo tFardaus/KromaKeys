@@ -181,6 +181,32 @@ async function main() {
       allowed === 10,
       `${allowed} of 12 allowed`,
     ]);
+    // 6. Per-phone limit (Requirement 26.5): 6 parallel orders from one phone, limit 3.
+    await db.productVariant.update({ where: { id: variantId }, data: { stock: 10 } });
+    const phoneAttempts = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        placeOrder({
+          customerName: "Same Phone",
+          customerPhone: "01799999999",
+          shippingAddress: "House 1, Road 2, Test Area, Dhaka",
+          deliveryZoneId: zone.id,
+          items: [{ variantId, quantity: 1 }],
+          maxOrdersPerPhonePerHour: 3,
+        }),
+      ),
+    );
+    const placed = phoneAttempts.filter((a) => a.ok);
+    const blocked = phoneAttempts.filter((a) => !a.ok && a.reason === "PHONE_LIMIT");
+    const extra = await db.order.findMany({
+      where: { orderNumber: { in: placed.flatMap((a) => (a.ok ? [a.orderNumber] : [])) } },
+      select: { id: true },
+    });
+    orderIds.push(...extra.map((o) => o.id));
+    results.push([
+      "Per-phone limit holds under parallel submits",
+      placed.length === 3 && blocked.length === 3,
+      `${placed.length} placed, ${blocked.length} blocked`,
+    ]);
   } finally {
     // Clean up everything this script created.
     await db.stockMovement.deleteMany({ where: { variantId } });

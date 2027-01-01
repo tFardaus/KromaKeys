@@ -22,7 +22,10 @@ let dummyHash: Promise<string> | undefined;
 const getDummyHash = () => (dummyHash ??= hash("kromakeys-timing-equalizer", ARGON2));
 
 const credentialsSchema = z.object({
-  email: z.email().max(254).transform((v) => v.trim().toLowerCase()),
+  email: z
+    .email()
+    .max(254)
+    .transform((v) => v.trim().toLowerCase()),
   password: z.string().min(1).max(256),
 });
 

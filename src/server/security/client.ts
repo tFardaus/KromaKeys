@@ -3,10 +3,17 @@ import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { env } from "@/lib/env";
 
-/** Client IP from the platform's trusted header (first hop of x-forwarded-for on Vercel). */
+/**
+ * Client IP. On Vercel the platform sets x-forwarded-for, so its first hop is trusted.
+ * Elsewhere that header is client-controlled, so only x-real-ip (set by a reverse proxy) is used.
+ * Returns "unknown" when no trusted value exists; callers must skip per-IP limits then,
+ * otherwise every visitor would share one bucket.
+ */
 export async function clientIp(): Promise<string> {
   const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const forwarded = process.env.VERCEL
+    ? h.get("x-forwarded-for")?.split(",")[0]?.trim()
+    : undefined;
   return forwarded || h.get("x-real-ip")?.trim() || "unknown";
 }
 

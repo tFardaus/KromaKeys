@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { specsSchemaFor } from "@/lib/specs";
-import { id, optionalText, requiredText, seoFields, slugField } from "./common";
+import {
+  id,
+  optionalText,
+  requiredText,
+  seoFields,
+  slugField,
+  STORAGE_KEY_PATTERN,
+  urlMatchesKey,
+} from "./common";
 
 export const PRODUCT_TYPES = ["SWITCH", "KEYCAP", "ACCESSORY"] as const;
 export const PRODUCT_STATUSES = ["DRAFT", "ACTIVE", "ARCHIVED"] as const;
@@ -19,18 +27,20 @@ const price = z.coerce
   .positive("Price must be more than 0.")
   .max(10_000_000, "Price looks too large.");
 
-export const imageInputSchema = z.object({
-  id: id.optional(),
-  url: z.string().min(1).max(500),
-  key: z.string().min(1).max(300),
-  width: z.number().int().positive(),
-  height: z.number().int().positive(),
-  alt: z
-    .string()
-    .trim()
-    .min(1, "Add alt text describing this image.")
-    .max(200, "Keep alt text under 200 characters."),
-});
+export const imageInputSchema = z
+  .object({
+    id: id.optional(),
+    url: z.string().min(1).max(500),
+    key: z.string().regex(STORAGE_KEY_PATTERN, "Invalid image."),
+    width: z.number().int().positive(),
+    height: z.number().int().positive(),
+    alt: z
+      .string()
+      .trim()
+      .min(1, "Add alt text describing this image.")
+      .max(200, "Keep alt text under 200 characters."),
+  })
+  .refine(urlMatchesKey, { message: "Invalid image.", path: ["url"] });
 
 export const variantInputSchema = z.object({
   id: id.optional(),
@@ -65,7 +75,7 @@ export const productSchema = z
     isFeatured: z.boolean(),
     isHero: z.boolean(),
     shortDescription: optionalText(300),
-    description: requiredText("Description", 20, 10_000),
+    description: z.string().trim().max(10_000, "Keep description under 10000 characters."),
     switchType: z.enum(SWITCH_TYPES).nullable(),
     keycapProfile: z.enum(KEYCAP_PROFILES).nullable(),
     keycapMaterial: z.enum(KEYCAP_MATERIALS).nullable(),
@@ -125,6 +135,13 @@ export const productSchema = z
 
     // Publishing rules (Requirement 15.10)
     if (p.status === "ACTIVE") {
+      if (p.description.length < 20) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["description"],
+          message: "Description needs at least 20 characters before this product can be active.",
+        });
+      }
       if (p.images.length === 0) {
         ctx.addIssue({
           code: "custom",

@@ -16,7 +16,10 @@ export async function POST(request: Request) {
   const admin = await getAdmin();
   if (!admin) return Response.json({ error: "Sign in again to upload images." }, { status: 401 });
 
-  const length = Number(request.headers.get("content-length") ?? 0);
+  const length = Number(request.headers.get("content-length"));
+  if (!Number.isFinite(length) || length <= 0) {
+    return Response.json({ error: "Upload one image file." }, { status: 411 });
+  }
   if (length > MAX_UPLOAD_BYTES + 64 * 1024) {
     return Response.json({ error: "Images must be 8 MB or smaller." }, { status: 413 });
   }
@@ -35,6 +38,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Upload one image file." }, { status: 400 });
   }
 
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return Response.json({ error: "Images must be 8 MB or smaller." }, { status: 413 });
+  }
   try {
     const image = await processUpload(Buffer.from(await file.arrayBuffer()));
     const key = `${scope}/${ownerId}/${randomBytes(9).toString("base64url").toLowerCase()}.webp`;

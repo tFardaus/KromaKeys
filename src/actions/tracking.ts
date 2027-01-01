@@ -44,7 +44,9 @@ export async function trackOrder(_prev: TrackState, form: FormData): Promise<Tra
     return { status: "error", message: "Check the highlighted fields.", fieldErrors: fe };
   }
 
-  const { allowed } = await hitRateLimit(`track:${pseudonym(await clientIp())}`, 10, 600);
+  const ip = await clientIp();
+  const allowed =
+    ip === "unknown" || (await hitRateLimit(`track:${pseudonym(ip)}`, 10, 600)).allowed;
   if (!allowed) {
     return {
       status: "error",

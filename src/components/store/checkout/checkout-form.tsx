@@ -304,7 +304,13 @@ export function CheckoutForm({ zones }: { zones: ZoneData[] }) {
         <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
           <label>
             Company
-            <input type="text" name="company" tabIndex={-1} autoComplete="off" defaultValue="" />
+            <input
+              type="text"
+              name="contact_pref"
+              tabIndex={-1}
+              autoComplete="off"
+              defaultValue=""
+            />
           </label>
         </div>
         <input

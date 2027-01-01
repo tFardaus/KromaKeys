@@ -7,6 +7,8 @@ import { zodFieldErrors } from "@/lib/action-result";
 import { tags } from "@/lib/cache-tags";
 import { db } from "@/lib/db";
 import { checkoutSchema } from "@/schemas/checkout";
+import { clientIp, pseudonym } from "@/server/security/client";
+import { hitRateLimit } from "@/server/security/rate-limit";
 import { placeOrder, type Shortage } from "@/server/orders/place-order";
 
 export type CheckoutState =
@@ -22,6 +24,8 @@ export type CheckoutState =
   | { status: "received" };
 
 const ORDERS_PER_PHONE_PER_HOUR = 3;
+const LIMIT_MESSAGE =
+  "This number has placed several orders in the last hour. Please call us to place another order, or try again later.";
 
 function parseItems(raw: FormDataEntryValue | null): unknown {
   if (typeof raw !== "string" || raw.length > 10_000) return [];
@@ -38,7 +42,7 @@ export async function placeOrderAction(
   form: FormData,
 ): Promise<CheckoutState> {
   // Honeypot: real people never see or fill this field.
-  const trap = form.get("company");
+  const trap = form.get("contact_pref");
   if (typeof trap === "string" && trap.trim() !== "") return { status: "received" };
 
   const parsed = checkoutSchema.safeParse({
@@ -62,22 +66,17 @@ export async function placeOrderAction(
   }
   const input = parsed.data;
 
-  // 3 orders per phone per hour (Requirement 26.5). Counting real orders is exact.
-  const recent = await db.order.count({
-    where: {
-      customerPhone: input.customerPhone,
-      placedAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
-    },
-  });
-  if (recent >= ORDERS_PER_PHONE_PER_HOUR) {
-    return {
-      status: "error",
-      message:
-        "This number has placed several orders in the last hour. Please call us to place another order, or try again later.",
-    };
+  // Per-IP attempt cap, so rotating phone numbers can't drain stock. The per-phone cap
+  // (Requirement 26.5) is enforced atomically inside the order transaction.
+  const ip = await clientIp();
+  if (ip !== "unknown" && !(await hitRateLimit(`order-ip:${pseudonym(ip)}`, 15, 3600)).allowed) {
+    return { status: "error", message: LIMIT_MESSAGE };
   }
-
-  const result = await placeOrder({ ...input, customerNote: input.customerNote || undefined });
+  const result = await placeOrder({
+    ...input,
+    customerNote: input.customerNote || undefined,
+    maxOrdersPerPhonePerHour: ORDERS_PER_PHONE_PER_HOUR,
+  });
 
   if (!result.ok) {
     switch (result.reason) {
@@ -99,6 +98,8 @@ export async function placeOrderAction(
           message: "That delivery zone isn't available any more. Choose another one.",
           fieldErrors: { deliveryZoneId: "Choose another delivery zone." },
         };
+      case "PHONE_LIMIT":
+        return { status: "error", message: LIMIT_MESSAGE };
       case "EMPTY_CART":
         return { status: "error", message: "Your cart is empty." };
     }

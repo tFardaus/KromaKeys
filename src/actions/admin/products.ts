@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import {
   fail,
   invalid,
@@ -19,6 +19,7 @@ import { storage } from "@/lib/storage";
 import { id as idSchema } from "@/schemas/common";
 import { newProductSchema, productSchema } from "@/schemas/product";
 import { logger } from "@/lib/logger";
+import { table } from "@/server/sql";
 
 function expireProductTags(productId: string, categoryIds: (string | null | undefined)[]) {
   updateTag(tags.product(productId));
@@ -103,7 +104,7 @@ export async function saveProduct(
       categoryId: true,
       publishedAt: true,
       images: { select: { id: true, storageKey: true } },
-      variants: { select: { id: true, _count: { select: { orderItems: true } } } },
+      variants: { select: { id: true } },
     },
   });
   if (!existing) return fail("Product not found. It may have been deleted.");
@@ -139,9 +140,12 @@ export async function saveProduct(
   }
 
   const keptVariantIds = new Set(p.variants.flatMap((v) => (v.id ? [v.id] : [])));
-  const removedVariants = existing.variants.filter((v) => !keptVariantIds.has(v.id));
-  const toDeactivate = removedVariants.filter((v) => v._count.orderItems > 0).map((v) => v.id);
-  const toDelete = removedVariants.filter((v) => v._count.orderItems === 0).map((v) => v.id);
+  const removedVariantIds = existing.variants
+    .filter((v) => !keptVariantIds.has(v.id))
+    .map((v) => v.id);
+  // Decided inside the transaction, under a row lock, so an order placed meanwhile is respected.
+  let toDeactivate: string[] = [];
+  let toDelete: string[] = [];
 
   const keptImageIds = new Set(p.images.flatMap((i) => (i.id ? [i.id] : [])));
   const removedImages = existing.images.filter((i) => !keptImageIds.has(i.id));
@@ -182,6 +186,20 @@ export async function saveProduct(
         });
       }
       await tx.product.update({ where: { id: productId }, data });
+
+      // Lock the removed variants (order placement locks them too), then count their orders.
+      if (removedVariantIds.length) {
+        await tx.$queryRaw`SELECT "id" FROM ${table("ProductVariant")}
+          WHERE "id" IN (${Prisma.join(removedVariantIds)}) ORDER BY "id" FOR UPDATE`;
+        const ordered = await tx.orderItem.findMany({
+          where: { variantId: { in: removedVariantIds } },
+          select: { variantId: true },
+          distinct: ["variantId"],
+        });
+        const orderedIds = new Set(ordered.map((o) => o.variantId));
+        toDeactivate = removedVariantIds.filter((v) => orderedIds.has(v));
+        toDelete = removedVariantIds.filter((v) => !orderedIds.has(v));
+      }
 
       // Variants: delete first so a freed SKU can be reused in the same save.
       if (toDelete.length) await tx.productVariant.deleteMany({ where: { id: { in: toDelete } } });
@@ -290,12 +308,22 @@ export async function deleteProduct(
   });
   if (!product) return fail("Product not found. It may have been deleted.");
 
-  const inOrders = await db.orderItem.count({ where: { productId } });
-  if (inOrders > 0) {
-    await db.product.update({
-      where: { id: productId },
-      data: { status: "ARCHIVED", isHero: false, isFeatured: false },
-    });
+  // Lock the variants (order placement locks them too) so an order can't slip in between
+  // the count and the delete.
+  const archived = await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT "id" FROM ${table("ProductVariant")}
+      WHERE "productId" = ${productId} ORDER BY "id" FOR UPDATE`;
+    if ((await tx.orderItem.count({ where: { productId } })) > 0) {
+      await tx.product.update({
+        where: { id: productId },
+        data: { status: "ARCHIVED", isHero: false, isFeatured: false },
+      });
+      return true;
+    }
+    await tx.product.delete({ where: { id: productId } });
+    return false;
+  });
+  if (archived) {
     expireProductTags(productId, [product.categoryId]);
     return ok(
       { archived: true },
@@ -303,7 +331,6 @@ export async function deleteProduct(
     );
   }
 
-  await db.product.delete({ where: { id: productId } });
   await removeStoredFiles(product.images.map((i) => i.storageKey));
   expireProductTags(productId, [product.categoryId]);
   return ok({ archived: false }, "Product deleted.");
